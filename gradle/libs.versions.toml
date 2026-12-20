@@ -13,6 +13,7 @@ testcontainers-bom = { module = "org.testcontainers:testcontainers-bom", version
 testcontainers-mssqlserver = { module = "org.testcontainers:mssqlserver" }
 jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecify" }
 springdoc-scalar = { module = "org.springdoc:springdoc-openapi-starter-webmvc-scalar", version.ref = "springdoc" }
+spring-security-crypto = { module = "org.springframework.security:spring-security-crypto" }
 
 [plugins]
 spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
