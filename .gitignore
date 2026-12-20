@@ -1,0 +1,17 @@
+.gradle/
+build/
+out/
+*.class
+*.iml
+.idea/
+target/
+.env
+.env.*
+!.env.example
+!.env.template
+!.env.sample
+*.log
+hs_err_pid*
+*.hprof
+.DS_Store
+Thumbs.db
