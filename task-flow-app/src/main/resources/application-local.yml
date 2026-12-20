@@ -1,0 +1,10 @@
+spring:
+  datasource:
+    url: ${DB_LOCAL_URL:jdbc:sqlserver://localhost:1433;databaseName=task_flow_db;encrypt=true;trustServerCertificate=true}
+    username: ${DB_LOCAL_USER:}
+    password: ${DB_LOCAL_PASSWORD:}
+  jpa:
+    properties:
+      hibernate.default_schema: ${DB_LOCAL_SCHEMA:task_flow}
+  liquibase:
+    default-schema: ${DB_LOCAL_SCHEMA:task_flow}
