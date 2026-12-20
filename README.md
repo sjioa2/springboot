@@ -67,6 +67,26 @@ After the application starts:
 
 Scalar is enabled by the `springdoc-openapi-starter-webmvc-scalar` dependency. The OpenAPI endpoint documents the controllers registered in the application.
 
+### User API
+
+The user resource is available at `/api/users`:
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/api/users` | List users |
+| `GET` | `/api/users/{id}` | Get a user by UUID |
+| `POST` | `/api/users` | Create a user |
+| `PUT` | `/api/users/{id}` | Update a user; an omitted `password` leaves the existing password unchanged |
+| `DELETE` | `/api/users/{id}` | Delete a user |
+
+Creation requires `email`, `password` (12–128 characters), `displayName`, `role`, and `status`. Optional preferences default to UTC, `en-US`, `system`, and enabled notifications. Passwords are PBKDF2-hashed and never included in API responses. Duplicate emails return `409`; unknown user IDs return `404`.
+
+Successful user API responses use the generic envelope `{ "success": true, "message": "...", "data": ... }`. Delete returns `200` with a success message and `data: null`; create returns `201` and a `Location` header.
+
+Scalar provides a valid **Sample developer** request example for both create and update. Create the sample first with `POST /api/users`, then copy its returned `id` into the `PUT /api/users/{id}` path field. The update example omits `password`, so the current password is preserved.
+
+**Security note:** User endpoints currently have no authentication or authorization. Use them only in local development until access controls are implemented; do not expose this service publicly.
+
 ## Database migrations
 
 Liquibase runs changesets automatically at startup:

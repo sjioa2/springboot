@@ -1,0 +1,28 @@
+package com.sjioa2.taskflow.user;
+
+import com.sjioa2.taskflow.core.user.EmailAlreadyExistsException;
+import com.sjioa2.taskflow.core.user.UserNotFoundException;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+@RestControllerAdvice
+public class UserExceptionHandler {
+    @ExceptionHandler(UserNotFoundException.class)
+    ProblemDetail handleUserNotFound(UserNotFoundException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
+    }
+
+    @ExceptionHandler(EmailAlreadyExistsException.class)
+    ProblemDetail handleDuplicateEmail(EmailAlreadyExistsException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ProblemDetail handleDataConflict(DataIntegrityViolationException exception) {
+        return ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT, "The user conflicts with existing data.");
+    }
+}

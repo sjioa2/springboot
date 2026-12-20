@@ -14,6 +14,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-liquibase")
     implementation("com.microsoft.sqlserver:mssql-jdbc")
+    implementation(libs.spring.security.crypto)
     implementation(libs.jspecify)
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
