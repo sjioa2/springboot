@@ -1,0 +1,19 @@
+[versions]
+spring-boot = "4.2.1"
+spring-dependency-management = "1.1.7"
+testcontainers = "1.21.3"
+archunit = "1.4.1"
+jspecify = "1.0.1"
+springdoc = "3.3.0"
+
+[libraries]
+spring-boot-bom = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+testcontainers-bom = { module = "org.testcontainers:testcontainers-bom", version.ref = "testcontainers" }
+testcontainers-mssqlserver = { module = "org.testcontainers:mssqlserver" }
+jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecify" }
+springdoc-scalar = { module = "org.springdoc:springdoc-openapi-starter-webmvc-scalar", version.ref = "springdoc" }
+
+[plugins]
+spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
+spring-dependency-management = { id = "io.spring.dependency-management", version.ref = "spring-dependency-management" }

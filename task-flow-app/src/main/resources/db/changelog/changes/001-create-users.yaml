@@ -1,0 +1,81 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-users
+      author: sjioa2
+      changes:
+        - createTable:
+            schemaName: task_flow
+            tableName: users
+            columns:
+              - column:
+                  name: id
+                  type: uniqueidentifier
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: email
+                  type: nvarchar(320)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: display_name
+                  type: nvarchar(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: password_hash
+                  type: nvarchar(512)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: role
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: time_zone
+                  type: nvarchar(100)
+                  defaultValue: UTC
+                  constraints:
+                    nullable: false
+              - column:
+                  name: locale
+                  type: nvarchar(35)
+                  defaultValue: en-US
+                  constraints:
+                    nullable: false
+              - column:
+                  name: theme
+                  type: nvarchar(35)
+                  defaultValue: system
+                  constraints:
+                    nullable: false
+              - column:
+                  name: email_notifications_enabled
+                  type: bit
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: push_notifications_enabled
+                  type: bit
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: datetimeoffset
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: datetimeoffset
+                  constraints:
+                    nullable: false

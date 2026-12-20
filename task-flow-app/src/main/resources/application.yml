@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: task-flow-app
+  datasource:
+    url: ${DB_URL:jdbc:sqlserver://localhost:1433;databaseName=task_flow_db;encrypt=true;trustServerCertificate=false}
+    username: ${DB_USERNAME:}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.default_schema: ${DB_SCHEMA:dbo}
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    default-schema: ${DB_SCHEMA:dbo}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+
+scalar:
+  path: /scalar
