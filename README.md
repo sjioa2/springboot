@@ -104,6 +104,10 @@ Sessions are held in process memory and are lost on restart. This store is suita
 
 The current user model stores email but no separate username, so the `username` login field must contain an email address. User status is an untyped integer with no defined enabled/disabled semantics; login currently validates credentials but does not enforce account status. Define those semantics before adding distinct usernames or account lockout. Add rate limiting to the public login endpoint before exposing it to the internet.
 
+## Authentication documentation
+
+- [Numbered authentication sequence with Mermaid and SVG](docs/diagrams/authentication-sequence.md)
+
 ## Database migrations
 
 Liquibase runs changesets automatically at startup:

@@ -34,3 +34,8 @@ For each future code, configuration, or documentation change, append an entry wi
 
 - **00:57 +05:30** — Added super-administrator account provisioning to the TaskFlow UI. The form validates email, display name, an API-compliant initial password, and an explicitly entered status code; supports a primary role plus additional roles; submits to the existing protected `POST /api/users`; and adds successful accounts to the user list. Updated UI and API setup guidance, including secure initial-password delivery and first-super-admin bootstrapping.
 - **Verification:** `pnpm lint`, `pnpm exec tsc --noEmit`, `pnpm build`, and `git diff --check` passed. The local admin route returned HTTP 200. Authenticated browser submission and live API/database integration were not verified.
+
+## 2026-12-28
+
+- **01:42 +05:30** — Added a numbered authentication sequence guide with Mermaid source and an SVG image under `docs/diagrams/`, covering login, protected requests, authorization failures, inactivity expiry, and logout. Linked the guide from `README.md`.
+- **Verification:** SVG parsed successfully as XML and `git diff --check` passed; no application code or dependencies changed.

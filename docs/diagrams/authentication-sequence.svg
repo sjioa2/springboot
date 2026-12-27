@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1120" viewBox="0 0 1600 1120">
+  <rect width="1600" height="1120" fill="#ffffff"/>
+  <text x="800" y="55" text-anchor="middle" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#172033">TaskFlow Authentication Sequence</text>
+
+  <style>
+    .box{fill:#fff;stroke:#64748b;stroke-width:2;rx:10}
+    .title{font-family:Arial,sans-serif;font-size:20px;font-weight:700;fill:#172033}
+    .step{font-family:Arial,sans-serif;font-size:16px;fill:#334155}
+    .number{font-family:Arial,sans-serif;font-size:15px;font-weight:700;fill:#fff}
+    .num{fill:#2563eb}
+    .ok{fill:#16a34a}.bad{fill:#dc2626}.note{fill:#eaf2ff;stroke:#93c5fd;stroke-width:1.5}.logout{fill:#fff7ed;stroke:#fdba74;stroke-width:1.5}
+  </style>
+
+  <rect x="60" y="90" width="1480" height="280" rx="14" fill="#f0f7ff" stroke="#93c5fd" stroke-width="2"/>
+  <text x="85" y="125" class="title" fill="#1d4ed8">A. Login — Credential Verification and Session Creation</text>
+
+  <g><rect x="85" y="155" width="40" height="40" rx="20" class="num"/><text x="105" y="181" text-anchor="middle" class="number">1</text><text x="145" y="180" class="step">Client sends POST /api/auth/login with username and password.</text></g>
+  <g><rect x="85" y="205" width="40" height="40" rx="20" class="num"/><text x="105" y="231" text-anchor="middle" class="number">2</text><text x="145" y="230" class="step">Spring validates LoginRequest: username and password are nonblank.</text></g>
+  <g><rect x="85" y="255" width="40" height="40" rx="20" class="num"/><text x="105" y="281" text-anchor="middle" class="number">3</text><text x="145" y="280" class="step">AuthController → AuthService; trim and lowercase the email-style username.</text></g>
+  <g><rect x="85" y="305" width="40" height="40" rx="20" class="num"/><text x="105" y="331" text-anchor="middle" class="number">4</text><text x="145" y="330" class="step">UserRepository queries SQL Server; PBKDF2 password verification follows.</text></g>
+  <g><rect x="85" y="355" width="40" height="40" rx="20" class="num"/><text x="105" y="381" text-anchor="middle" class="number">5</text><text x="145" y="380" class="step">Valid → create random UUID token and save a five-minute inactivity session.</text></g>
+
+  <rect x="60" y="390" width="1480" height="500" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+  <text x="85" y="425" class="title">B. Protected Request — Bearer Token Validation</text>
+
+  <g><rect x="85" y="455" width="40" height="40" rx="20" class="num"/><text x="105" y="481" text-anchor="middle" class="number">6</text><text x="145" y="480" class="step">Client sends Authorization: Bearer &lt;UUID-token&gt; to an /api/** endpoint.</text></g>
+  <g><rect x="85" y="505" width="40" height="40" rx="20" class="num"/><text x="105" y="531" text-anchor="middle" class="number">7</text><text x="145" y="530" class="step">SecurityConfiguration invokes AuthTokenFilter before UsernamePasswordAuthenticationFilter.</text></g>
+  <g><rect x="85" y="555" width="40" height="40" rx="20" class="num"/><text x="105" y="581" text-anchor="middle" class="number">8</text><text x="145" y="580" class="step">AuthTokenFilter extracts the token and calls AuthService.authenticate().</text></g>
+  <g><rect x="85" y="605" width="40" height="40" rx="20" class="num"/><text x="105" y="631" text-anchor="middle" class="number">9</text><text x="145" y="630" class="step">Session store checks existence and inactivity; active sessions receive a refreshed timestamp.</text></g>
+  <g><rect x="85" y="655" width="40" height="40" rx="20" class="num"/><text x="105" y="681" text-anchor="middle" class="number">10</text><text x="145" y="680" class="step">The filter reloads the user and converts roles to ROLE_SUPER_ADMIN / ROLE_ADMIN authorities.</text></g>
+  <g><rect x="85" y="705" width="40" height="40" rx="20" class="num"/><text x="105" y="731" text-anchor="middle" class="number">11</text><text x="145" y="730" class="step">A UsernamePasswordAuthenticationToken is placed in SecurityContextHolder.</text></g>
+  <g><rect x="85" y="755" width="40" height="40" rx="20" class="num"/><text x="105" y="781" text-anchor="middle" class="number">12</text><text x="145" y="780" class="step">Spring checks endpoint rules, then invokes the controller or returns 403.</text></g>
+
+  <rect x="840" y="540" width="610" height="190" rx="12" class="box"/>
+  <text x="865" y="575" class="title">Failure conditions</text>
+  <circle cx="885" cy="615" r="16" class="bad"/><text x="885" y="621" text-anchor="middle" class="number">!</text><text x="915" y="621" class="step">Missing or malformed token → 401</text>
+  <circle cx="885" cy="655" r="16" class="bad"/><text x="885" y="661" text-anchor="middle" class="number">!</text><text x="915" y="661" class="step">Unknown, expired, or inactive session → 401</text>
+  <circle cx="885" cy="695" r="16" class="bad"/><text x="885" y="701" text-anchor="middle" class="number">!</text><text x="915" y="701" class="step">Authenticated but insufficient role → 403</text>
+
+  <rect x="60" y="910" width="1480" height="150" rx="14" class="logout"/>
+  <text x="85" y="945" class="title" fill="#9a3412">C. Logout — Token Removal</text>
+  <g><rect x="85" y="975" width="40" height="40" rx="20" class="num"/><text x="105" y="1001" text-anchor="middle" class="number">13</text><text x="145" y="1000" class="step">POST /api/auth/logout uses the authenticated bearer token.</text></g>
+  <g><rect x="520" y="975" width="40" height="40" rx="20" class="num"/><text x="540" y="1001" text-anchor="middle" class="number">14</text><text x="580" y="1000" class="step">AuthService deletes the token from memory.</text></g>
+  <g><rect x="930" y="975" width="40" height="40" rx="20" class="num"/><text x="950" y="1001" text-anchor="middle" class="number">15</text><text x="990" y="1000" class="step">Future use of that token returns 401.</text></g>
+
+  <text x="800" y="1090" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#64748b">Opaque bearer token • process-local session store • five-minute sliding inactivity timeout</text>
+</svg>
+
