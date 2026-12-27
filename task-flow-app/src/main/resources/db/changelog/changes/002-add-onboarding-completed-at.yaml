@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-add-onboarding-completed-at
+      author: sjioa2
+      changes:
+        - addColumn:
+            schemaName: task_flow
+            tableName: users
+            columns:
+              - column:
+                  name: onboarding_completed_at
+                  type: datetimeoffset
+                  constraints:
+                    nullable: true

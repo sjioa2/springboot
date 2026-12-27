@@ -22,3 +22,15 @@ All timestamps use local time with the UTC offset shown. Record implementation, 
 ## Ongoing audit rule
 
 For each future code, configuration, or documentation change, append an entry with the local ISO-8601 timestamp and UTC offset, a brief summary, and relevant verification results. Never record secrets.
+
+## 2026-12-28
+
+- **00:01 +05:30** — Implemented email-based login, bearer-token logout and API protection, five-minute sliding session expiration, consistent 401 errors, and no-store auth responses. Added focused core, session-store, and MVC security tests; documented API usage and the single-instance limitation.
+- **Verification:** `.\gradlew.bat check` and `git diff --check` passed.
+- **Audit note:** Sessions use process-local memory and will not work reliably across multiple instances or survive restarts; use shared storage such as Redis before scaling out.
+- **Remaining controls:** The user model has no separate username or defined account-status values, so the `username` field currently accepts email only and login does not enforce disabled-account semantics. Add public-login rate limiting before internet-facing deployment.
+
+## 2026-12-28
+
+- **00:57 +05:30** — Added super-administrator account provisioning to the TaskFlow UI. The form validates email, display name, an API-compliant initial password, and an explicitly entered status code; supports a primary role plus additional roles; submits to the existing protected `POST /api/users`; and adds successful accounts to the user list. Updated UI and API setup guidance, including secure initial-password delivery and first-super-admin bootstrapping.
+- **Verification:** `pnpm lint`, `pnpm exec tsc --noEmit`, `pnpm build`, and `git diff --check` passed. The local admin route returned HTTP 200. Authenticated browser submission and live API/database integration were not verified.

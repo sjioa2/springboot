@@ -15,6 +15,7 @@ dependencies {
     implementation(project(":task-flow-app-infrastructure"))
 
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
+    implementation("org.springframework.boot:spring-boot-starter-security")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-liquibase")
     implementation("org.springframework.boot:spring-boot-starter-actuator")
@@ -24,5 +25,6 @@ dependencies {
     implementation(libs.springdoc.scalar)
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
     testRuntimeOnly(libs.junit.platform.launcher)
 }

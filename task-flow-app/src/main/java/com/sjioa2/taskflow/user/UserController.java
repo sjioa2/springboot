@@ -6,6 +6,7 @@ import com.sjioa2.taskflow.api.user.UpdateUserRequest;
 import com.sjioa2.taskflow.api.user.UserResponse;
 import com.sjioa2.taskflow.core.user.CreateUserCommand;
 import com.sjioa2.taskflow.core.user.UpdateUserCommand;
+import com.sjioa2.taskflow.core.user.Role;
 import com.sjioa2.taskflow.core.user.User;
 import com.sjioa2.taskflow.core.user.UserService;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -16,6 +17,8 @@ import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
 import java.util.UUID;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -38,13 +41,13 @@ public class UserController {
 
     @GetMapping
     public ResponseEntity<ApiResponse<List<UserResponse>>> findAll() {
-        List<UserResponse> users = userService.findAll().stream().map(UserController::toResponse).toList();
+        List<UserResponse> users = userService.findAll().stream().map(UserResponseMapper::toResponse).toList();
         return ResponseEntity.ok(ApiResponse.success("Users retrieved successfully", users));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<UserResponse>> findById(@PathVariable UUID id) {
-        UserResponse user = toResponse(userService.findById(id));
+        UserResponse user = UserResponseMapper.toResponse(userService.findById(id));
         return ResponseEntity.ok(ApiResponse.success("User retrieved successfully", user));
     }
 
@@ -80,9 +83,10 @@ public class UserController {
                 request.locale(),
                 request.theme(),
                 request.emailNotificationsEnabled(),
-                request.pushNotificationsEnabled()));
+                request.pushNotificationsEnabled(),
+                parseRoles(request.roles())));
         return ResponseEntity.created(URI.create("/api/users/" + user.id()))
-                .body(ApiResponse.success("User created successfully", toResponse(user)));
+                .body(ApiResponse.success("User created successfully", UserResponseMapper.toResponse(user)));
     }
 
     @PutMapping("/{id}")
@@ -119,8 +123,9 @@ public class UserController {
                 request.theme(),
                 request.emailNotificationsEnabled(),
                 request.pushNotificationsEnabled(),
+                parseRoles(request.roles()),
                 request.password()));
-        return ResponseEntity.ok(ApiResponse.success("User updated successfully", toResponse(user)));
+        return ResponseEntity.ok(ApiResponse.success("User updated successfully", UserResponseMapper.toResponse(user)));
     }
 
     @DeleteMapping("/{id}")
@@ -129,19 +134,7 @@ public class UserController {
         return ResponseEntity.ok(ApiResponse.success("User deleted successfully"));
     }
 
-    private static UserResponse toResponse(User user) {
-        return new UserResponse(
-                user.id(),
-                user.email(),
-                user.displayName(),
-                user.role(),
-                user.status(),
-                user.timeZone(),
-                user.locale(),
-                user.theme(),
-                user.emailNotificationsEnabled(),
-                user.pushNotificationsEnabled(),
-                user.createdAt(),
-                user.updatedAt());
+    private static Set<Role> parseRoles(Set<String> roles) {
+        return roles == null ? null : roles.stream().map(Role::valueOf).collect(Collectors.toUnmodifiableSet());
     }
 }
