@@ -85,7 +85,24 @@ Successful user API responses use the generic envelope `{ "success": true, "mess
 
 Scalar provides a valid **Sample developer** request example for both create and update. Create the sample first with `POST /api/users`, then copy its returned `id` into the `PUT /api/users/{id}` path field. The update example omits `password`, so the current password is preserved.
 
-**Security note:** User endpoints currently have no authentication or authorization. Use them only in local development until access controls are implemented; do not expose this service publicly.
+### Authentication
+
+All `/api/**` endpoints except `POST /api/auth/login` require a bearer token. Login accepts an email address in the `username` field:
+
+```json
+{
+  "username": "developer@example.com",
+  "password": "your-password"
+}
+```
+
+`POST /api/auth/login` returns a token and `"expiresAfterInactivity": "5 minutes"`. Include the token in `Authorization: Bearer <token>` for API requests; each authenticated request refreshes the five-minute inactivity window. `POST /api/auth/logout` invalidates the current token. Invalid credentials, missing/invalid tokens, and expired sessions return `401`.
+
+Sessions are held in process memory and are lost on restart. This store is suitable only for a single application instance; use shared storage such as Redis before deploying multiple instances. The service has no public registration endpoint, so provision the first user through a trusted administrative process before logging in. Client-side idle detection may improve the UI but does not replace server-side expiry.
+
+`GET /api/auth/me` returns the authenticated user. `PUT /api/auth/me` updates only that user's profile preferences, and `POST /api/auth/me/onboarding` records profile setup completion. Accounts support multiple named roles: `SUPER_ADMIN`, `ADMIN`, `DEVELOPER`, and `END_USER`. Existing integer role codes migrate as `1=SUPER_ADMIN`, `2=ADMIN`, `3=DEVELOPER`, and `4=END_USER`; unknown legacy values become `END_USER`. Administrators and super administrators can list users; only super administrators can create, update, delete users, or assign roles. Developer and end-user accounts cannot enumerate or inspect other users. Authorization is enforced by the API independently of UI route guards. The `/admin/users` UI lets super administrators create accounts with an explicitly entered status code and an initial password; deliver that password through a trusted secure channel. The first super-administrator account must be bootstrapped through a trusted administrative process because there is no public registration endpoint.
+
+The current user model stores email but no separate username, so the `username` login field must contain an email address. User status is an untyped integer with no defined enabled/disabled semantics; login currently validates credentials but does not enforce account status. Define those semantics before adding distinct usernames or account lockout. Add rate limiting to the public login endpoint before exposing it to the internet.
 
 ## Database migrations
 

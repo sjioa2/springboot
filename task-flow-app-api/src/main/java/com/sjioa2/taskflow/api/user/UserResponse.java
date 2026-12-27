@@ -1,7 +1,9 @@
 package com.sjioa2.taskflow.api.user;
 
 import java.time.OffsetDateTime;
+import java.util.Set;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
 public record UserResponse(
         UUID id,
@@ -14,6 +16,8 @@ public record UserResponse(
         String theme,
         boolean emailNotificationsEnabled,
         boolean pushNotificationsEnabled,
+        Set<String> roles,
+        @Nullable OffsetDateTime onboardingCompletedAt,
         OffsetDateTime createdAt,
         OffsetDateTime updatedAt) {
 }

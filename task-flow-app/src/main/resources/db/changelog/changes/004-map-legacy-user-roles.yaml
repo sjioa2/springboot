@@ -1,0 +1,20 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-map-legacy-user-roles
+      author: sjioa2
+      changes:
+        - delete:
+            schemaName: task_flow
+            tableName: user_roles
+        - sql:
+            sql: |
+              INSERT INTO task_flow.user_roles (user_id, role_code)
+              SELECT id,
+                CASE [role]
+                  WHEN 1 THEN N'SUPER_ADMIN'
+                  WHEN 2 THEN N'ADMIN'
+                  WHEN 3 THEN N'DEVELOPER'
+                  WHEN 4 THEN N'END_USER'
+                  ELSE N'END_USER'
+                END
+              FROM task_flow.users

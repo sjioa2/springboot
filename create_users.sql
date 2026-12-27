@@ -16,8 +16,28 @@ CREATE TABLE task_flow_db.task_flow.users (
 	theme nvarchar(35) DEFAULT N'system' NOT NULL,
 	email_notifications_enabled bit DEFAULT 1 NOT NULL,
 	push_notifications_enabled bit DEFAULT 1 NOT NULL,
+	onboarding_completed_at datetimeoffset NULL,
 	created_at datetimeoffset NOT NULL,
 	updated_at datetimeoffset NOT NULL,
 	CONSTRAINT PK_users PRIMARY KEY (id),
 	CONSTRAINT UQ_users_email UNIQUE (email)
 );
+
+CREATE TABLE task_flow_db.task_flow.user_roles (
+	user_id uniqueidentifier NOT NULL,
+	role_code nvarchar(32) NOT NULL,
+	CONSTRAINT PK_user_roles PRIMARY KEY (user_id, role_code),
+	CONSTRAINT FK_user_roles_user FOREIGN KEY (user_id)
+		REFERENCES task_flow_db.task_flow.users(id) ON DELETE CASCADE
+);
+
+INSERT INTO task_flow_db.task_flow.user_roles (user_id, role_code)
+SELECT id,
+	CASE [role]
+		WHEN 1 THEN N'SUPER_ADMIN'
+		WHEN 2 THEN N'ADMIN'
+		WHEN 3 THEN N'DEVELOPER'
+		WHEN 4 THEN N'END_USER'
+		ELSE N'END_USER'
+	END
+FROM task_flow_db.task_flow.users;

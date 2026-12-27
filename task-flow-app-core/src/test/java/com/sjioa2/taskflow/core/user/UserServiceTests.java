@@ -1,16 +1,19 @@
 package com.sjioa2.taskflow.core.user;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
@@ -32,6 +35,7 @@ class UserServiceTests {
                 null,
                 null,
                 null,
+                null,
                 null));
 
         assertEquals("user@example.com", user.email());
@@ -41,7 +45,26 @@ class UserServiceTests {
         assertEquals("system", user.theme());
         assertTrue(user.emailNotificationsEnabled());
         assertTrue(user.pushNotificationsEnabled());
+        assertNull(user.onboardingCompletedAt());
         assertEquals(user.createdAt(), user.updatedAt());
+    }
+
+    @Test
+    void completesOnboardingOnceAndPreservesAccountRoleAndStatusDuringProfileUpdates() {
+        User created = service.create(createCommand("user@example.com"));
+
+        User completed = service.completeOnboarding(created.id());
+        User profileUpdated = service.updateProfile(
+                created.id(),
+                new UpdateUserProfileCommand("Updated User", "Asia/Kolkata", "en-US", "dark", false, true));
+
+        assertEquals(OffsetDateTime.parse("2026-01-01T00:00Z"), completed.onboardingCompletedAt());
+        assertEquals(completed.onboardingCompletedAt(), profileUpdated.onboardingCompletedAt());
+        assertEquals(created.role(), profileUpdated.role());
+        assertEquals(created.status(), profileUpdated.status());
+        assertEquals("Updated User", profileUpdated.displayName());
+        assertEquals("Asia/Kolkata", profileUpdated.timeZone());
+        assertEquals(profileUpdated, service.completeOnboarding(created.id()));
     }
 
     @Test
@@ -51,6 +74,37 @@ class UserServiceTests {
 
         assertThrows(EmailAlreadyExistsException.class, () -> service.create(createCommand("user@example.com")));
         assertEquals(1, service.findAll().size());
+    }
+
+    @Test
+    void supportsMultipleRolesAndMapsUnknownLegacyRoleToEndUser() {
+        User multiRoleUser = service.create(new CreateUserCommand(
+                "multi@example.com",
+                "Multi Role",
+                "a-strong-password",
+                3,
+                1,
+                null,
+                null,
+                null,
+                null,
+                null,
+                Set.of(Role.DEVELOPER, Role.END_USER)));
+        User unknownLegacyRole = service.create(new CreateUserCommand(
+                "unknown-role@example.com",
+                "Unknown Role",
+                "a-strong-password",
+                99,
+                1,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null));
+
+        assertEquals(Set.of(Role.DEVELOPER, Role.END_USER), multiRoleUser.roles());
+        assertEquals(Set.of(Role.END_USER), unknownLegacyRole.roles());
     }
 
     @Test
@@ -67,6 +121,7 @@ class UserServiceTests {
                 "dark",
                 false,
                 true,
+                null,
                 null));
 
         assertEquals(created.passwordHash(), updated.passwordHash());
@@ -81,7 +136,7 @@ class UserServiceTests {
     }
 
     private static CreateUserCommand createCommand(String email) {
-        return new CreateUserCommand(email, "Test User", "a-strong-password", 1, 1, null, null, null, null, null);
+        return new CreateUserCommand(email, "Test User", "a-strong-password", 4, 1, null, null, null, null, null, null);
     }
 
     private static class InMemoryUserRepository implements UserRepository {

@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 
 public class UserService {
@@ -42,6 +43,10 @@ public class UserService {
                 defaultIfBlank(command.theme(), "system"),
                 command.emailNotificationsEnabled() == null || command.emailNotificationsEnabled(),
                 command.pushNotificationsEnabled() == null || command.pushNotificationsEnabled(),
+                command.roles() == null || command.roles().isEmpty()
+                        ? Set.of(Role.fromLegacyCode(command.role()))
+                        : Set.copyOf(command.roles()),
+                null,
                 now,
                 now);
         return userRepository.save(user);
@@ -68,8 +73,58 @@ public class UserService {
                 command.theme().trim(),
                 command.emailNotificationsEnabled(),
                 command.pushNotificationsEnabled(),
+                command.roles() == null || command.roles().isEmpty()
+                        ? Set.of(Role.fromLegacyCode(command.role()))
+                        : Set.copyOf(command.roles()),
+                existing.onboardingCompletedAt(),
                 existing.createdAt(),
                 OffsetDateTime.now(clock));
+        return userRepository.save(updated);
+    }
+
+    public User updateProfile(UUID id, UpdateUserProfileCommand command) {
+        User existing = findById(id);
+        User updated = new User(
+                existing.id(),
+                existing.email(),
+                command.displayName().trim(),
+                existing.passwordHash(),
+                existing.role(),
+                existing.status(),
+                command.timeZone().trim(),
+                command.locale().trim(),
+                command.theme().trim(),
+                command.emailNotificationsEnabled(),
+                command.pushNotificationsEnabled(),
+                existing.roles(),
+                existing.onboardingCompletedAt(),
+                existing.createdAt(),
+                OffsetDateTime.now(clock));
+        return userRepository.save(updated);
+    }
+
+    public User completeOnboarding(UUID id) {
+        User existing = findById(id);
+        if (existing.onboardingCompletedAt() != null) {
+            return existing;
+        }
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        User updated = new User(
+                existing.id(),
+                existing.email(),
+                existing.displayName(),
+                existing.passwordHash(),
+                existing.role(),
+                existing.status(),
+                existing.timeZone(),
+                existing.locale(),
+                existing.theme(),
+                existing.emailNotificationsEnabled(),
+                existing.pushNotificationsEnabled(),
+                existing.roles(),
+                now,
+                existing.createdAt(),
+                now);
         return userRepository.save(updated);
     }
 
