@@ -53,3 +53,6 @@ For each future code, configuration, or documentation change, append an entry wi
 
 - **19:29 +05:30** — Added periodic cleanup for expired in-memory authentication sessions to prevent abandoned sessions from accumulating, with a focused cleanup test; configured the user-list query to fetch roles together and avoid per-user collection loads.
 - **Verification:** `.\gradlew.bat clean check --warning-mode all` and `git diff --check` passed.
+
+- **2026-12-30T21:23:37+05:30** — Removed the single-role field from user requests, responses, domain, persistence, and examples; made non-empty supported role collections required, retained normalized role assignments, and added a Liquibase migration to drop the legacy column. Updated API documentation and multi-role authorization/validation tests.
+- **Verification:** `.\gradlew.bat check`, `git diff --check`, and YAML parsing for the API and Liquibase files passed. The migration was not executed against a live SQL Server database.

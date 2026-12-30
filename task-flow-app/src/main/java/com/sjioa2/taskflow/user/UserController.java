@@ -19,7 +19,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import org.jspecify.annotations.Nullable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -64,13 +63,13 @@ public class UserController {
                                       "email": "developer@example.com",
                                       "password": "SampleDev123!",
                                       "displayName": "Sample Developer",
-                                      "role": 1,
                                       "status": 1,
                                       "timeZone": "UTC",
                                       "locale": "en-US",
                                       "theme": "system",
                                       "emailNotificationsEnabled": true,
-                                      "pushNotificationsEnabled": true
+                                      "pushNotificationsEnabled": true,
+                                      "roles": ["DEVELOPER", "END_USER"]
                                     }
                                     """)))
     public ResponseEntity<ApiResponse<UserResponse>> create(@Valid @RequestBody CreateUserRequest request) {
@@ -78,7 +77,6 @@ public class UserController {
                 request.email(),
                 request.displayName(),
                 request.password(),
-                request.role(),
                 request.status(),
                 request.timeZone(),
                 request.locale(),
@@ -104,20 +102,19 @@ public class UserController {
                                             {
                                               "email": "developer@example.com",
                                               "displayName": "Sample Developer",
-                                              "role": 1,
                                               "status": 1,
                                               "timeZone": "UTC",
                                               "locale": "en-US",
                                               "theme": "dark",
                                               "emailNotificationsEnabled": true,
-                                              "pushNotificationsEnabled": true
+                                              "pushNotificationsEnabled": true,
+                                              "roles": ["DEVELOPER", "END_USER"]
                                             }
                                             """)))
             UpdateUserRequest request) {
         User user = userService.update(id, new UpdateUserCommand(
                 request.email(),
                 request.displayName(),
-                request.role(),
                 request.status(),
                 request.timeZone(),
                 request.locale(),
@@ -135,7 +132,7 @@ public class UserController {
         return ResponseEntity.ok(ApiResponse.success("User deleted successfully"));
     }
 
-    private static Set<Role> parseRoles(@Nullable Set<String> roles) {
-        return roles == null ? Set.of() : roles.stream().map(Role::valueOf).collect(Collectors.toUnmodifiableSet());
+    private static Set<Role> parseRoles(Set<String> roles) {
+        return roles.stream().map(Role::valueOf).collect(Collectors.toUnmodifiableSet());
     }
 }

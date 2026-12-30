@@ -3,6 +3,7 @@ package com.sjioa2.taskflow.auth;
 import com.sjioa2.taskflow.core.auth.AuthService;
 import com.sjioa2.taskflow.core.auth.AuthSession;
 import com.sjioa2.taskflow.core.auth.InvalidCredentialsException;
+import com.sjioa2.taskflow.core.user.CreateUserCommand;
 import com.sjioa2.taskflow.core.user.Role;
 import com.sjioa2.taskflow.core.user.User;
 import com.sjioa2.taskflow.core.user.UserService;
@@ -30,6 +31,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.times;
@@ -139,7 +141,8 @@ class AuthControllerTests {
                 .andExpect(header().string("Cache-Control", "no-store"))
                 .andExpect(jsonPath("$.data.id").value(SESSION.userId().toString()))
                 .andExpect(jsonPath("$.data.email").value("person@example.com"))
-                .andExpect(jsonPath("$.data.role").value(17))
+                .andExpect(jsonPath("$.data.role").doesNotExist())
+                .andExpect(jsonPath("$.data.roles").exists())
                 .andExpect(jsonPath("$.data.status").value(42))
                 .andExpect(jsonPath("$.data.onboardingCompletedAt").value(nullValue()));
 
@@ -167,7 +170,7 @@ class AuthControllerTests {
                                 }
                                 """))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.role").value(17))
+                .andExpect(jsonPath("$.data.role").doesNotExist())
                 .andExpect(jsonPath("$.data.status").value(42));
 
         mockMvc.perform(post("/api/auth/me/onboarding").header("Authorization", "Bearer " + TOKEN))
@@ -190,7 +193,7 @@ class AuthControllerTests {
     @Test
     void administratorsCanReadUsersButCannotChangeAssignedRoles() throws Exception {
         when(authService.authenticate(TOKEN)).thenReturn(Optional.of(SESSION));
-        when(userService.findById(SESSION.userId())).thenReturn(userWithRoles(Set.of(Role.ADMIN)));
+        when(userService.findById(SESSION.userId())).thenReturn(userWithRoles(Set.of(Role.ADMIN, Role.END_USER)));
         when(userService.findAll()).thenReturn(List.of(user()));
 
         mockMvc.perform(get("/api/users").header("Authorization", "Bearer " + TOKEN))
@@ -212,6 +215,74 @@ class AuthControllerTests {
                 .andExpect(jsonPath("$.data.roles[0]").value("END_USER"));
     }
 
+    @Test
+    void createUserAcceptsMultipleRolesAndRejectsAnEmptyRoleCollection() throws Exception {
+        when(authService.authenticate(TOKEN)).thenReturn(Optional.of(SESSION));
+        when(userService.findById(SESSION.userId())).thenReturn(userWithRoles(Set.of(Role.SUPER_ADMIN)));
+        when(userService.create(any())).thenReturn(userWithRoles(Set.of(Role.SUPER_ADMIN, Role.ADMIN)));
+
+        mockMvc.perform(post("/api/users")
+                        .header("Authorization", "Bearer " + TOKEN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "email":"new@example.com",
+                                  "password":"a-strong-password",
+                                  "displayName":"New User",
+                                  "status":1,
+                                  "roles":["SUPER_ADMIN","ADMIN"]
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.roles").exists())
+                .andExpect(jsonPath("$.data.role").doesNotExist());
+
+        verify(userService).create(argThat((CreateUserCommand command) ->
+                command.roles().equals(Set.of(Role.SUPER_ADMIN, Role.ADMIN))));
+
+        mockMvc.perform(post("/api/users")
+                        .header("Authorization", "Bearer " + TOKEN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "email":"empty@example.com",
+                                  "password":"a-strong-password",
+                                  "displayName":"No Roles",
+                                  "status":1,
+                                  "roles":[]
+                                }
+                                """))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(post("/api/users")
+                        .header("Authorization", "Bearer " + TOKEN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "email":"invalid-role@example.com",
+                                  "password":"a-strong-password",
+                                  "displayName":"Invalid Role",
+                                  "status":1,
+                                  "roles":["INVALID"]
+                                }
+                                """))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(post("/api/users")
+                        .header("Authorization", "Bearer " + TOKEN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "email":"null-role@example.com",
+                                  "password":"a-strong-password",
+                                  "displayName":"Null Role",
+                                  "status":1,
+                                  "roles":[null]
+                                }
+                                """))
+                .andExpect(status().isBadRequest());
+    }
+
     private static User user() {
         return userWithRoles(Set.of(Role.SUPER_ADMIN, Role.ADMIN, Role.DEVELOPER, Role.END_USER));
     }
@@ -223,7 +294,6 @@ class AuthControllerTests {
                 "person@example.com",
                 "Person",
                 "password-hash",
-                17,
                 42,
                 "UTC",
                 "en-US",

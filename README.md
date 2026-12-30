@@ -85,7 +85,17 @@ The user resource is available at `/api/users`:
 | `PUT` | `/api/users/{id}` | Update a user; an omitted `password` leaves the existing password unchanged |
 | `DELETE` | `/api/users/{id}` | Delete a user |
 
-Creation requires `email`, `password` (12–128 characters), `displayName`, `role`, and `status`. Optional preferences default to UTC, `en-US`, `system`, and enabled notifications. Passwords are PBKDF2-hashed and never included in API responses. Duplicate emails return `409`; unknown user IDs return `404`.
+Creation requires `email`, `password` (12–128 characters), `displayName`, `status`, and a non-empty `roles` array. Update requests also require a non-empty `roles` array. Supported role names are `SUPER_ADMIN`, `ADMIN`, `DEVELOPER`, and `END_USER`; each user may have one or more roles. Optional preferences default to UTC, `en-US`, `system`, and enabled notifications. Passwords are PBKDF2-hashed and never included in API responses. Duplicate emails return `409`; unknown user IDs return `404`.
+
+```json
+{
+  "email": "developer@example.com",
+  "password": "replace-with-a-12-char-password",
+  "displayName": "Developer",
+  "status": 1,
+  "roles": ["DEVELOPER", "END_USER"]
+}
+```
 
 Successful user API responses use the generic envelope `{ "success": true, "message": "...", "data": ... }`. Delete returns `200` with a success message and `data: null`; create returns `201` and a `Location` header.
 
@@ -106,7 +116,7 @@ All `/api/**` endpoints except `POST /api/auth/login` require a bearer token. Lo
 
 Sessions are held in process memory and are lost on restart. This store is suitable only for a single application instance; use shared storage such as Redis before deploying multiple instances. The service has no public registration endpoint, so provision the first user through a trusted administrative process before logging in. Client-side idle detection may improve the UI but does not replace server-side expiry.
 
-`GET /api/auth/me` returns the authenticated user. `PUT /api/auth/me` updates only that user's profile preferences, and `POST /api/auth/me/onboarding` records profile setup completion. Accounts support multiple named roles: `SUPER_ADMIN`, `ADMIN`, `DEVELOPER`, and `END_USER`. Existing integer role codes migrate as `1=SUPER_ADMIN`, `2=ADMIN`, `3=DEVELOPER`, and `4=END_USER`; unknown legacy values become `END_USER`. Administrators and super administrators can list users; only super administrators can create, update, delete users, or assign roles. Developer and end-user accounts cannot enumerate or inspect other users. Authorization is enforced by the API independently of UI route guards. The `/admin/users` UI lets super administrators create accounts with an explicitly entered status code and an initial password; deliver that password through a trusted secure channel. The first super-administrator account must be bootstrapped through a trusted administrative process because there is no public registration endpoint.
+`GET /api/auth/me` returns the authenticated user, including its `roles` array. `PUT /api/auth/me` updates only that user's profile preferences, and `POST /api/auth/me/onboarding` records profile setup completion. Existing integer role codes are migrated to named roles as `1=SUPER_ADMIN`, `2=ADMIN`, `3=DEVELOPER`, and `4=END_USER`; unknown legacy values become `END_USER`. The follow-up migration removes the obsolete integer column without changing the normalized `user_roles` assignments. Administrators and super administrators can list users; only super administrators can create, update, delete users, or assign roles. A user with multiple roles receives the combined authorities. Developer and end-user accounts cannot enumerate or inspect other users. Authorization is enforced by the API independently of UI route guards. The `/admin/users` UI lets super administrators create accounts with an explicitly entered status code and an initial password; deliver that password through a trusted secure channel. The first super-administrator account must be bootstrapped through a trusted administrative process because there is no public registration endpoint.
 
 The current user model stores email but no separate username, so the `username` login field must contain an email address. User status is an untyped integer with no defined enabled/disabled semantics; login currently validates credentials but does not enforce account status. Define those semantics before adding distinct usernames or account lockout. Add rate limiting to the public login endpoint before exposing it to the internet.
 

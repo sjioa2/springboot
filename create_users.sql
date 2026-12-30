@@ -9,7 +9,6 @@ CREATE TABLE task_flow_db.task_flow.users (
 	email nvarchar(320) NOT NULL,
 	display_name nvarchar(100) NOT NULL,
 	password_hash nvarchar(512) NOT NULL,
-	[role] int NOT NULL,
 	status int NOT NULL,
 	time_zone nvarchar(100) DEFAULT N'UTC' NOT NULL,
 	locale nvarchar(35) DEFAULT N'en-US' NOT NULL,
@@ -30,14 +29,3 @@ CREATE TABLE task_flow_db.task_flow.user_roles (
 	CONSTRAINT FK_user_roles_user FOREIGN KEY (user_id)
 		REFERENCES task_flow_db.task_flow.users(id) ON DELETE CASCADE
 );
-
-INSERT INTO task_flow_db.task_flow.user_roles (user_id, role_code)
-SELECT id,
-	CASE [role]
-		WHEN 1 THEN N'SUPER_ADMIN'
-		WHEN 2 THEN N'ADMIN'
-		WHEN 3 THEN N'DEVELOPER'
-		WHEN 4 THEN N'END_USER'
-		ELSE N'END_USER'
-	END
-FROM task_flow_db.task_flow.users;
