@@ -1,0 +1,39 @@
+_id: req_taskflow_users_create
+authentication:
+  token: "{{ token }}"
+  type: bearer
+body:
+  mimeType: application/json
+  text: |
+    {
+      "email": "developer@example.com",
+      "password": "SampleDev123!",
+      "displayName": "Sample Developer",
+      "role": 1,
+      "status": 1,
+      "timeZone": "UTC",
+      "locale": "en-US",
+      "theme": "system",
+      "emailNotificationsEnabled": true,
+      "pushNotificationsEnabled": true
+    }
+created: 1767110000000
+description: ""
+headers:
+  - name: Content-Type
+    value: application/json
+isPrivate: false
+metaSortKey: -1767110000000
+method: POST
+modified: 1767110000000
+name: Create user
+parameters: []
+parentId: fld_taskflow_users
+settingDisableRenderRequestBody: false
+settingEncodeUrl: true
+settingFollowRedirects: global
+settingRebuildPath: true
+settingSendCookies: true
+settingStoreCookies: true
+type: Request
+url: "{{ base_url }}/api/users"

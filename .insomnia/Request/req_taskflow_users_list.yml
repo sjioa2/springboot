@@ -1,0 +1,23 @@
+_id: req_taskflow_users_list
+authentication:
+  token: "{{ token }}"
+  type: bearer
+body: {}
+created: 1767110000000
+description: ""
+headers: []
+isPrivate: false
+metaSortKey: -1767110000000
+method: GET
+modified: 1767110000000
+name: List users
+parameters: []
+parentId: fld_taskflow_users
+settingDisableRenderRequestBody: false
+settingEncodeUrl: true
+settingFollowRedirects: global
+settingRebuildPath: true
+settingSendCookies: true
+settingStoreCookies: true
+type: Request
+url: "{{ base_url }}/api/users"

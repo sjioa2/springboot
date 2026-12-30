@@ -1,0 +1,29 @@
+_id: req_taskflow_login
+authentication: {}
+body:
+  mimeType: application/json
+  text: |
+    {
+      "username": "developer@example.com",
+      "password": "your-password"
+    }
+created: 1767110000000
+description: ""
+headers:
+  - name: Content-Type
+    value: application/json
+isPrivate: false
+metaSortKey: -1767110000000
+method: POST
+modified: 1767110000000
+name: Login
+parameters: []
+parentId: fld_taskflow_auth
+settingDisableRenderRequestBody: false
+settingEncodeUrl: true
+settingFollowRedirects: global
+settingRebuildPath: true
+settingSendCookies: true
+settingStoreCookies: true
+type: Request
+url: "{{ base_url }}/api/auth/login"

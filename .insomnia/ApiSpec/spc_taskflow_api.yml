@@ -1,0 +1,136 @@
+_id: spc_taskflow_api
+contentType: yaml
+contents: |
+  openapi: 3.0.3
+  info:
+    title: Task Flow API
+    version: 1.0.0
+  servers:
+    - url: http://localhost:8080
+  tags:
+    - name: Authentication
+    - name: Users
+  paths:
+    /api/auth/login:
+      post:
+        tags: [Authentication]
+        operationId: login
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [username, password]
+                properties:
+                  username:
+                    type: string
+                    format: email
+                  password:
+                    type: string
+        responses:
+          "200":
+            description: Authenticated
+    /api/auth/logout:
+      post:
+        tags: [Authentication]
+        security:
+          - bearerAuth: []
+        responses:
+          "200":
+            description: Logged out
+    /api/auth/me:
+      get:
+        tags: [Authentication]
+        security:
+          - bearerAuth: []
+        responses:
+          "200":
+            description: Current user
+      put:
+        tags: [Authentication]
+        security:
+          - bearerAuth: []
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                type: object
+        responses:
+          "200":
+            description: Profile updated
+    /api/auth/me/onboarding:
+      post:
+        tags: [Authentication]
+        security:
+          - bearerAuth: []
+        responses:
+          "200":
+            description: Onboarding completed
+    /api/users:
+      get:
+        tags: [Users]
+        security:
+          - bearerAuth: []
+        responses:
+          "200":
+            description: Users
+      post:
+        tags: [Users]
+        security:
+          - bearerAuth: []
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                type: object
+        responses:
+          "201":
+            description: User created
+    /api/users/{id}:
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      get:
+        tags: [Users]
+        security:
+          - bearerAuth: []
+        responses:
+          "200":
+            description: User
+      put:
+        tags: [Users]
+        security:
+          - bearerAuth: []
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                type: object
+        responses:
+          "200":
+            description: User updated
+      delete:
+        tags: [Users]
+        security:
+          - bearerAuth: []
+        responses:
+          "200":
+            description: User deleted
+  components:
+    securitySchemes:
+      bearerAuth:
+        type: http
+        scheme: bearer
+created: 1767110000000
+fileName: Task Flow API
+modified: 1767110000000
+parentId: wrk_taskflow_api
+type: ApiSpec

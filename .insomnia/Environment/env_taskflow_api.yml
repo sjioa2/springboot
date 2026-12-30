@@ -1,0 +1,16 @@
+_id: env_taskflow_api
+color: null
+created: 1767110000000
+data:
+  base_url: "http://localhost:8080"
+  token: ""
+dataPropertyOrder:
+  "&":
+    - base_url
+    - token
+isPrivate: false
+metaSortKey: 1767110000000
+modified: 1767110000000
+name: Local
+parentId: wrk_taskflow_api
+type: Environment
