@@ -7,7 +7,6 @@ import java.util.Set;
 public record UpdateUserCommand(
         String email,
         String displayName,
-        int role,
         int status,
         String timeZone,
         String locale,

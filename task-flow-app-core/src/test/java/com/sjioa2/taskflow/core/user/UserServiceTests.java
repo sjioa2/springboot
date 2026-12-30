@@ -31,13 +31,12 @@ class UserServiceTests {
                 "Test User",
                 "a-strong-password",
                 1,
-                1,
                 null,
                 null,
                 null,
                 null,
                 null,
-                null));
+                Set.of(Role.END_USER)));
 
         assertEquals("user@example.com", user.email());
         assertEquals("hashed:a-strong-password", user.passwordHash());
@@ -51,7 +50,7 @@ class UserServiceTests {
     }
 
     @Test
-    void completesOnboardingOnceAndPreservesAccountRoleAndStatusDuringProfileUpdates() {
+    void completesOnboardingOnceAndPreservesUserRolesAndStatusDuringProfileUpdates() {
         User created = service.create(createCommand("user@example.com"));
 
         User completed = service.completeOnboarding(created.id());
@@ -61,7 +60,7 @@ class UserServiceTests {
 
         assertEquals(OffsetDateTime.parse("2026-01-01T00:00Z"), completed.onboardingCompletedAt());
         assertEquals(completed.onboardingCompletedAt(), profileUpdated.onboardingCompletedAt());
-        assertEquals(created.role(), profileUpdated.role());
+        assertEquals(created.roles(), profileUpdated.roles());
         assertEquals(created.status(), profileUpdated.status());
         assertEquals("Updated User", profileUpdated.displayName());
         assertEquals("Asia/Kolkata", profileUpdated.timeZone());
@@ -79,12 +78,11 @@ class UserServiceTests {
     }
 
     @Test
-    void supportsMultipleRolesAndMapsUnknownLegacyRoleToEndUser() {
+    void supportsMultipleRoles() {
         User multiRoleUser = service.create(new CreateUserCommand(
                 "multi@example.com",
                 "Multi Role",
                 "a-strong-password",
-                3,
                 1,
                 null,
                 null,
@@ -92,21 +90,42 @@ class UserServiceTests {
                 null,
                 null,
                 Set.of(Role.DEVELOPER, Role.END_USER)));
-        User unknownLegacyRole = service.create(new CreateUserCommand(
-                "unknown-role@example.com",
-                "Unknown Role",
-                "a-strong-password",
-                99,
-                1,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null));
 
         assertEquals(Set.of(Role.DEVELOPER, Role.END_USER), multiRoleUser.roles());
-        assertEquals(Set.of(Role.END_USER), unknownLegacyRole.roles());
+    }
+
+    @Test
+    void rejectsEmptyRoleCollectionsOnCreateAndUpdate() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> service.create(new CreateUserCommand(
+                        "no-roles@example.com",
+                        "No Roles",
+                        "a-strong-password",
+                        1,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        Set.of())));
+
+        User created = service.create(createCommand("user@example.com"));
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> service.update(
+                        created.id(),
+                        new UpdateUserCommand(
+                                "user@example.com",
+                                "Updated User",
+                                1,
+                                "UTC",
+                                "en-US",
+                                "system",
+                                true,
+                                true,
+                                Set.of(),
+                                null)));
     }
 
     @Test
@@ -116,20 +135,19 @@ class UserServiceTests {
         User updated = service.update(created.id(), new UpdateUserCommand(
                 "new@example.com",
                 "Updated User",
-                2,
                 1,
                 "America/Los_Angeles",
                 "en-US",
                 "dark",
                 false,
                 true,
-                Set.of(),
+                Set.of(Role.ADMIN, Role.DEVELOPER),
                 null));
 
         assertEquals(created.passwordHash(), updated.passwordHash());
         assertEquals(created.createdAt(), updated.createdAt());
         assertEquals("new@example.com", updated.email());
-        assertEquals(2, updated.role());
+        assertEquals(Set.of(Role.ADMIN, Role.DEVELOPER), updated.roles());
     }
 
     @Test
@@ -139,7 +157,17 @@ class UserServiceTests {
     }
 
     private static CreateUserCommand createCommand(String email) {
-        return new CreateUserCommand(email, "Test User", "a-strong-password", 4, 1, null, null, null, null, null, null);
+        return new CreateUserCommand(
+                email,
+                "Test User",
+                "a-strong-password",
+                1,
+                null,
+                null,
+                null,
+                null,
+                null,
+                Set.of(Role.END_USER));
     }
 
     private static class InMemoryUserRepository implements UserRepository {

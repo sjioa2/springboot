@@ -14,7 +14,6 @@ public final class UserResponseMapper {
                 user.id(),
                 user.email(),
                 user.displayName(),
-                user.role(),
                 user.status(),
                 user.timeZone(),
                 user.locale(),

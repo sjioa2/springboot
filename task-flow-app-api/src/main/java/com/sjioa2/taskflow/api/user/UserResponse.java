@@ -10,7 +10,6 @@ public record UserResponse(
         UUID id,
         String email,
         String displayName,
-        int role,
         int status,
         String timeZone,
         String locale,
