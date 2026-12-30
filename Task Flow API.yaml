@@ -396,7 +396,7 @@ spec:
     openapi: 3.0.3
     info:
       title: Task Flow API
-      version: 1.0.3
+      version: 1.0.4
     servers:
       - url: http://localhost:8080
     tags:

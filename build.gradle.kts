@@ -6,7 +6,7 @@ plugins {
 
 allprojects {
     group = "com.sjioa2.taskflow"
-    version = "1.0.3"
+    version = "1.0.4"
 }
 
 subprojects {
