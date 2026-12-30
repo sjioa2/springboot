@@ -34,9 +34,14 @@ public class AuthService {
         if (user.isEmpty() || !passwordMatches) {
             throw new InvalidCredentialsException();
         }
+        User authenticatedUser = user.orElseThrow();
 
         AuthSession session =
-                new AuthSession(UUID.randomUUID().toString(), user.get().id(), user.get().email(), OffsetDateTime.now(clock));
+                new AuthSession(
+                        UUID.randomUUID().toString(),
+                        authenticatedUser.id(),
+                        authenticatedUser.email(),
+                        OffsetDateTime.now(clock));
         sessionStore.save(session);
         return session;
     }

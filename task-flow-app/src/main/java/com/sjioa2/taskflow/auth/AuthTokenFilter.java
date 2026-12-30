@@ -42,7 +42,7 @@ public class AuthTokenFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        String path = request.getRequestURI().substring(request.getContextPath().length());
+        String path = requestPath(request);
         return !path.startsWith("/api/") || path.equals("/api/auth/login");
     }
 
@@ -97,10 +97,14 @@ public class AuthTokenFilter extends OncePerRequestFilter {
     }
 
     private static boolean isAllowedDuringPasswordChange(HttpServletRequest request) {
-        String path = request.getRequestURI().substring(request.getContextPath().length());
+        String path = requestPath(request);
         return (path.equals("/api/auth/me") && request.getMethod().equals("GET"))
                 || (path.equals("/api/auth/change-password") && request.getMethod().equals("POST"))
                 || (path.equals("/api/auth/logout") && request.getMethod().equals("POST"));
+    }
+
+    private static String requestPath(HttpServletRequest request) {
+        return request.getRequestURI().substring(request.getContextPath().length());
     }
 
     private void writePasswordChangeRequired(HttpServletResponse response) throws IOException {

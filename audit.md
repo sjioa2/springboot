@@ -73,3 +73,14 @@ For each future code, configuration, or documentation change, append an entry wi
 
 - **2026-12-30T23:56:54+05:30** — Corrected the authentication sequence guide and SVG to match Spring MVC validation, dummy PBKDF2 checks, missing/invalid-token 401 handling, deleted-user invalidation, forced-password-change restrictions, and all supported roles; numbered the visual guide consistently from 1–20.
 - **Verification:** SVG parsed as XML, Markdown steps validated as sequential 1–20, and `git diff --check` passed. Mermaid CLI was not available for a render check.
+
+## 2026-12-31
+
+- **2026-12-31T00:09:04+05:30** — Mapped the super-admin bootstrap environment settings into Liquibase changelog parameters and aligned the base JPA/Liquibase schema fallback with the `task_flow` schema used by all migrations.
+- **Verification:** Reviewed the Spring profile overrides and changelog preconditions against the mapped parameter names; `git diff --check` passed. No tests or build were run during this scan.
+- **2026-12-31T00:16:18+05:30** — Reused the configured `Clock` for user services, centralized auth request-path extraction, and replaced repeated `Optional.get()` calls with one checked user value.
+- **Verification:** `git diff --check` passed. No tests or build were run during this coding-standard review.
+- **2026-12-31T00:18:51+05:30** — Removed the unused ArchUnit version-catalog entry; no module or test source referenced it.
+- **Verification:** `git diff --check` passed. No tests or build were run during this coding-standard review.
+- **2026-12-31T00:22:42+05:30** — Removed the unreferenced root `create_users.sql` schema snapshot because Liquibase is the application’s versioned schema source.
+- **Verification:** Confirmed the file had no repository references and compared it with the Liquibase changesets; `git diff --check` passed. No tests or build were run.

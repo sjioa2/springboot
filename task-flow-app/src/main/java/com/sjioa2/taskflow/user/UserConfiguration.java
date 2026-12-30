@@ -13,7 +13,10 @@ import java.time.Clock;
 public class UserConfiguration {
     @Bean
     UserService userService(
-            UserRepository userRepository, PasswordHasher passwordHasher, PasswordVerifier passwordVerifier) {
-        return new UserService(userRepository, passwordHasher, passwordVerifier, Clock.systemUTC());
+            UserRepository userRepository,
+            PasswordHasher passwordHasher,
+            PasswordVerifier passwordVerifier,
+            Clock clock) {
+        return new UserService(userRepository, passwordHasher, passwordVerifier, clock);
     }
 }

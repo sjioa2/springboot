@@ -10,10 +10,15 @@ spring:
     hibernate:
       ddl-auto: validate
     properties:
-      hibernate.default_schema: ${DB_SCHEMA:dbo}
+      hibernate.default_schema: ${DB_SCHEMA:task_flow}
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
-    default-schema: ${DB_SCHEMA:dbo}
+    default-schema: ${DB_SCHEMA:task_flow}
+    parameters:
+      bootstrap-admin-enabled: ${TASKFLOW_BOOTSTRAP_ADMIN_ENABLED:true}
+      bootstrap-admin-password: ${TASKFLOW_BOOTSTRAP_ADMIN_PASSWORD:}
+      bootstrap-admin-production: ${TASKFLOW_BOOTSTRAP_ADMIN_PRODUCTION:false}
+      bootstrap-admin-production-authorized: ${TASKFLOW_BOOTSTRAP_ADMIN_PRODUCTION_AUTHORIZED:false}
 
 management:
   endpoints:
