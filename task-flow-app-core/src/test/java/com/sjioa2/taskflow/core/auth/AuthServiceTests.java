@@ -1,22 +1,23 @@
 package com.sjioa2.taskflow.core.auth;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
 import com.sjioa2.taskflow.core.user.PasswordVerifier;
+import com.sjioa2.taskflow.core.user.Role;
 import com.sjioa2.taskflow.core.user.User;
 import com.sjioa2.taskflow.core.user.UserRepository;
-import com.sjioa2.taskflow.core.user.Role;
+import org.junit.jupiter.api.Test;
+
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 class AuthServiceTests {
     private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-01-01T00:00:00Z"), ZoneOffset.UTC);
@@ -28,7 +29,7 @@ class AuthServiceTests {
 
     @Test
     void logsInUsingNormalizedEmailAndCreatesFiveMinuteSession() {
-        User user = user("person@example.com", "encoded-password");
+        User user = user();
         when(userRepository.findByEmail("person@example.com")).thenReturn(Optional.of(user));
         when(passwordVerifier.matches("password", "encoded-password")).thenReturn(true);
 
@@ -38,7 +39,7 @@ class AuthServiceTests {
         assertEquals(user.email(), session.email());
         assertEquals(Instant.parse("2026-01-01T00:00:00Z"), session.lastActivity().toInstant());
         verify(sessionStore).save(session);
-        assertEquals(java.time.Duration.ofMinutes(5), AuthService.INACTIVITY_TIMEOUT);
+        assertEquals(AuthService.INACTIVITY_TIMEOUT, java.time.Duration.ofMinutes(5));
     }
 
     @Test
@@ -51,19 +52,19 @@ class AuthServiceTests {
 
     @Test
     void rejectsIncorrectPassword() {
-        User user = user("person@example.com", "encoded-password");
+        User user = user();
         when(userRepository.findByEmail("person@example.com")).thenReturn(Optional.of(user));
         when(passwordVerifier.matches("incorrect", "encoded-password")).thenReturn(false);
 
         assertThrows(InvalidCredentialsException.class, () -> authService.login("person@example.com", "incorrect"));
     }
 
-    private static User user(String email, String passwordHash) {
+    private static User user() {
         return new User(
                 UUID.randomUUID(),
-                email,
+                "person@example.com",
                 "Test User",
-                passwordHash,
+                "encoded-password",
                 1,
                 1,
                 "UTC",

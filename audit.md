@@ -39,3 +39,17 @@ For each future code, configuration, or documentation change, append an entry wi
 
 - **01:42 +05:30** — Added a numbered authentication sequence guide with Mermaid source and an SVG image under `docs/diagrams/`, covering login, protected requests, authorization failures, inactivity expiry, and logout. Linked the guide from `README.md`.
 - **Verification:** SVG parsed successfully as XML and `git diff --check` passed; no application code or dependencies changed.
+
+## 2026-12-30
+
+- **18:38 +05:30** — Removed the unused import in `AuthTokenFilter` (likely Sonar `java:S1128`) and changed an unused catch parameter to Java's unnamed variable form.
+- **Verification:** IntelliJ file analysis reported no errors; Gradle project build passed. No SonarQube scanner or findings report is configured in the repository.
+
+- **18:47 +05:30** — Removed the unnecessary `ServletException` declaration and marked the application root package with JSpecify `@NullMarked`.
+- **Verification:** `.\gradlew.bat clean check --warning-mode all` passed.
+
+- **19:24 +05:30** — Cleaned project-wide Java formatting and imports; resolved IDE warnings around nullable inputs, JPA hydration, repository test nullness, redundant code, and exception tests. Configured Mockito as a test JVM agent and disabled class-data sharing for test processes to eliminate JVM test warnings.
+- **Verification:** IDE inspections reported no Java warnings; `.\gradlew.bat clean check --warning-mode all` and `git diff --check` passed.
+
+- **19:29 +05:30** — Added periodic cleanup for expired in-memory authentication sessions to prevent abandoned sessions from accumulating, with a focused cleanup test; configured the user-list query to fetch roles together and avoid per-user collection loads.
+- **Verification:** `.\gradlew.bat clean check --warning-mode all` and `git diff --check` passed.

@@ -1,5 +1,7 @@
 package com.sjioa2.taskflow.core.user;
 
+import org.jspecify.annotations.Nullable;
+
 import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -55,11 +57,9 @@ public class UserService {
     public User update(UUID id, UpdateUserCommand command) {
         User existing = findById(id);
         String email = normalizeEmail(command.email());
-        userRepository.findByEmail(email)
-                .filter(user -> !user.id().equals(id))
-                .ifPresent(user -> {
-                    throw new EmailAlreadyExistsException(email);
-                });
+        if (userRepository.findByEmail(email).filter(user -> !user.id().equals(id)).isPresent()) {
+            throw new EmailAlreadyExistsException(email);
+        }
 
         User updated = new User(
                 existing.id(),
@@ -73,7 +73,7 @@ public class UserService {
                 command.theme().trim(),
                 command.emailNotificationsEnabled(),
                 command.pushNotificationsEnabled(),
-                command.roles() == null || command.roles().isEmpty()
+                command.roles().isEmpty()
                         ? Set.of(Role.fromLegacyCode(command.role()))
                         : Set.copyOf(command.roles()),
                 existing.onboardingCompletedAt(),
@@ -143,7 +143,7 @@ public class UserService {
         return email.trim().toLowerCase(Locale.ROOT);
     }
 
-    private static String defaultIfBlank(String value, String defaultValue) {
+    private static String defaultIfBlank(@Nullable String value, String defaultValue) {
         return value == null || value.isBlank() ? defaultValue : value.trim();
     }
 }

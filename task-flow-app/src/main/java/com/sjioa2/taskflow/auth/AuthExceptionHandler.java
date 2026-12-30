@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class AuthExceptionHandler {
     @ExceptionHandler(InvalidCredentialsException.class)
-    ResponseEntity<AuthErrorResponse> handleInvalidCredentials(InvalidCredentialsException exception) {
+    public ResponseEntity<AuthErrorResponse> handleInvalidCredentials(InvalidCredentialsException exception) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .cacheControl(CacheControl.noStore())
                 .body(new AuthErrorResponse(exception.getMessage()));

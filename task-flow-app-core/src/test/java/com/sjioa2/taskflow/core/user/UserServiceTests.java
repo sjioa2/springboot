@@ -1,9 +1,6 @@
 package com.sjioa2.taskflow.core.user;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -15,7 +12,11 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class UserServiceTests {
     private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-01-01T00:00:00Z"), ZoneOffset.UTC);
@@ -70,9 +71,10 @@ class UserServiceTests {
     @Test
     void rejectsDuplicateEmailWithoutCreatingSecondUser() {
         CreateUserCommand command = createCommand("USER@example.com");
+        CreateUserCommand duplicateCommand = createCommand("user@example.com");
         service.create(command);
 
-        assertThrows(EmailAlreadyExistsException.class, () -> service.create(createCommand("user@example.com")));
+        assertThrows(EmailAlreadyExistsException.class, () -> service.create(duplicateCommand));
         assertEquals(1, service.findAll().size());
     }
 
@@ -121,7 +123,7 @@ class UserServiceTests {
                 "dark",
                 false,
                 true,
-                null,
+                Set.of(),
                 null));
 
         assertEquals(created.passwordHash(), updated.passwordHash());
@@ -132,7 +134,8 @@ class UserServiceTests {
 
     @Test
     void returnsNotFoundWhenDeletingUnknownUser() {
-        assertThrows(UserNotFoundException.class, () -> service.delete(UUID.randomUUID()));
+        UUID unknownUserId = UUID.randomUUID();
+        assertThrows(UserNotFoundException.class, () -> service.delete(unknownUserId));
     }
 
     private static CreateUserCommand createCommand(String email) {

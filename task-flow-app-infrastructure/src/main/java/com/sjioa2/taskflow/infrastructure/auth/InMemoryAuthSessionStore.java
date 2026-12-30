@@ -1,13 +1,15 @@
 package com.sjioa2.taskflow.infrastructure.auth;
 
 import com.sjioa2.taskflow.core.auth.AuthSession;
+import com.sjioa2.taskflow.core.auth.AuthService;
 import com.sjioa2.taskflow.core.auth.AuthSessionStore;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
+
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicReference;
-import org.springframework.stereotype.Component;
 
 @Component
 public class InMemoryAuthSessionStore implements AuthSessionStore {
@@ -20,21 +22,31 @@ public class InMemoryAuthSessionStore implements AuthSessionStore {
 
     @Override
     public Optional<AuthSession> refreshIfActive(String token, OffsetDateTime now, Duration inactivityTimeout) {
-        AtomicReference<AuthSession> refreshedSession = new AtomicReference<>();
-        sessions.computeIfPresent(token, (key, session) -> {
+        AuthSession refreshedSession = sessions.computeIfPresent(token, (_, session) -> {
             if (Duration.between(session.lastActivity(), now).compareTo(inactivityTimeout) > 0) {
                 return null;
             }
             OffsetDateTime activityTime = now.isAfter(session.lastActivity()) ? now : session.lastActivity();
-            AuthSession refreshed = session.withLastActivity(activityTime);
-            refreshedSession.set(refreshed);
-            return refreshed;
+            return session.withLastActivity(activityTime);
         });
-        return Optional.ofNullable(refreshedSession.get());
+        return Optional.ofNullable(refreshedSession);
     }
 
     @Override
     public void delete(String token) {
         sessions.remove(token);
+    }
+
+    @Scheduled(fixedRate = 60_000)
+    void removeExpiredSessions() {
+        removeExpiredSessions(OffsetDateTime.now());
+    }
+
+    void removeExpiredSessions(OffsetDateTime now) {
+        sessions.forEach((token, session) -> {
+            if (Duration.between(session.lastActivity(), now).compareTo(AuthService.INACTIVITY_TIMEOUT) > 0) {
+                sessions.remove(token, session);
+            }
+        });
     }
 }

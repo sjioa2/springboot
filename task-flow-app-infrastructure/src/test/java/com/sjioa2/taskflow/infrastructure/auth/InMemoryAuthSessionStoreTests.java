@@ -1,14 +1,15 @@
 package com.sjioa2.taskflow.infrastructure.auth;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import com.sjioa2.taskflow.core.auth.AuthSession;
+import org.junit.jupiter.api.Test;
+
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.UUID;
-import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class InMemoryAuthSessionStoreTests {
     private static final Duration TIMEOUT = Duration.ofMinutes(5);
@@ -34,6 +35,20 @@ class InMemoryAuthSessionStoreTests {
         assertTrue(store.refreshIfActive(session.token(), START.plus(TIMEOUT), TIMEOUT).isPresent());
         assertFalse(store.refreshIfActive(session.token(), START.plusMinutes(10).plusNanos(1), TIMEOUT).isPresent());
         assertFalse(store.refreshIfActive(session.token(), START.plusMinutes(10).plusSeconds(1), TIMEOUT).isPresent());
+    }
+
+    @Test
+    void removesExpiredSessionsWithoutRemovingActiveSessions() {
+        AuthSession expiredSession = session("expired-token");
+        AuthSession activeSession = session("active-token").withLastActivity(START.plusMinutes(1));
+        store.save(expiredSession);
+        store.save(activeSession);
+
+        OffsetDateTime cleanupTime = START.plus(TIMEOUT).plusNanos(1);
+        store.removeExpiredSessions(cleanupTime);
+
+        assertFalse(store.refreshIfActive(expiredSession.token(), START.plusMinutes(1), TIMEOUT).isPresent());
+        assertTrue(store.refreshIfActive(activeSession.token(), cleanupTime, TIMEOUT).isPresent());
     }
 
     @Test

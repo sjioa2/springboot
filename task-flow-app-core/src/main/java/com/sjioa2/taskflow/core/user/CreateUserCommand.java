@@ -1,7 +1,8 @@
 package com.sjioa2.taskflow.core.user;
 
-import java.util.Set;
 import org.jspecify.annotations.Nullable;
+
+import java.util.Set;
 
 public record CreateUserCommand(
         String email,

@@ -4,9 +4,10 @@ import com.sjioa2.taskflow.core.auth.AuthService;
 import com.sjioa2.taskflow.core.auth.AuthSessionStore;
 import com.sjioa2.taskflow.core.user.PasswordVerifier;
 import com.sjioa2.taskflow.core.user.UserRepository;
-import java.time.Clock;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+
+import java.time.Clock;
 
 @Configuration
 public class AuthConfiguration {

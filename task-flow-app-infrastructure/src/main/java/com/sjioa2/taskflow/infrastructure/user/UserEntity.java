@@ -1,7 +1,7 @@
 package com.sjioa2.taskflow.infrastructure.user;
 
-import com.sjioa2.taskflow.core.user.User;
 import com.sjioa2.taskflow.core.user.Role;
+import com.sjioa2.taskflow.core.user.User;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -12,8 +12,11 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
+import org.jspecify.annotations.Nullable;
+
 import java.time.OffsetDateTime;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -22,16 +25,16 @@ import java.util.UUID;
 public class UserEntity {
     @Id
     @Column(name = "id", nullable = false)
-    private UUID id;
+    private @Nullable UUID id;
 
     @Column(name = "email", nullable = false, length = 320)
-    private String email;
+    private @Nullable String email;
 
     @Column(name = "display_name", nullable = false, length = 100)
-    private String displayName;
+    private @Nullable String displayName;
 
     @Column(name = "password_hash", nullable = false, length = 512)
-    private String passwordHash;
+    private @Nullable String passwordHash;
 
     @Column(name = "`role`", nullable = false)
     private int role;
@@ -40,13 +43,13 @@ public class UserEntity {
     private int status;
 
     @Column(name = "time_zone", nullable = false, length = 100)
-    private String timeZone;
+    private @Nullable String timeZone;
 
     @Column(name = "locale", nullable = false, length = 35)
-    private String locale;
+    private @Nullable String locale;
 
     @Column(name = "theme", nullable = false, length = 35)
-    private String theme;
+    private @Nullable String theme;
 
     @Column(name = "email_notifications_enabled", nullable = false)
     private boolean emailNotificationsEnabled;
@@ -61,14 +64,15 @@ public class UserEntity {
     private Set<Role> roles = new HashSet<>();
 
     @Column(name = "onboarding_completed_at")
-    private OffsetDateTime onboardingCompletedAt;
+    private @Nullable OffsetDateTime onboardingCompletedAt;
 
     @Column(name = "created_at", nullable = false)
-    private OffsetDateTime createdAt;
+    private @Nullable OffsetDateTime createdAt;
 
     @Column(name = "updated_at", nullable = false)
-    private OffsetDateTime updatedAt;
+    private @Nullable OffsetDateTime updatedAt;
 
+    @SuppressWarnings("unused")
     protected UserEntity() {
     }
 
@@ -92,20 +96,20 @@ public class UserEntity {
 
     User toDomain() {
         return new User(
-                id,
-                email,
-                displayName,
-                passwordHash,
+                Objects.requireNonNull(id, "id"),
+                Objects.requireNonNull(email, "email"),
+                Objects.requireNonNull(displayName, "displayName"),
+                Objects.requireNonNull(passwordHash, "passwordHash"),
                 role,
                 status,
-                timeZone,
-                locale,
-                theme,
+                Objects.requireNonNull(timeZone, "timeZone"),
+                Objects.requireNonNull(locale, "locale"),
+                Objects.requireNonNull(theme, "theme"),
                 emailNotificationsEnabled,
                 pushNotificationsEnabled,
                 Set.copyOf(roles),
                 onboardingCompletedAt,
-                createdAt,
-                updatedAt);
+                Objects.requireNonNull(createdAt, "createdAt"),
+                Objects.requireNonNull(updatedAt, "updatedAt"));
     }
 }

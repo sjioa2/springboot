@@ -2,10 +2,11 @@ package com.sjioa2.taskflow.infrastructure.user;
 
 import com.sjioa2.taskflow.core.user.User;
 import com.sjioa2.taskflow.core.user.UserRepository;
+import org.springframework.stereotype.Repository;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import org.springframework.stereotype.Repository;
 
 @Repository
 public class JpaUserRepositoryAdapter implements UserRepository {
