@@ -1,0 +1,29 @@
+_id: req_auth_update_me
+type: request
+parentId: fld_authentication
+name: Update current user
+method: PUT
+url: '{{ _.base_url }}/api/auth/me'
+headers:
+  - name: Content-Type
+    value: application/json
+  - name: Accept
+    value: application/json
+  - name: Authorization
+    value: 'Bearer {{ _.token }}'
+body:
+  mimeType: application/json
+  text: |-
+    {
+      "displayName": "Sample Developer",
+      "timeZone": "UTC",
+      "locale": "en-US",
+      "theme": "system",
+      "emailNotificationsEnabled": true,
+      "pushNotificationsEnabled": true
+    }
+parameters: []
+authentication: {}
+metaSortKey: 1767110000002
+created: 1767110000000
+modified: 1767110000000

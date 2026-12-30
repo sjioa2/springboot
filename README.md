@@ -67,6 +67,12 @@ After the application starts:
 
 Scalar is enabled by the `springdoc-openapi-starter-webmvc-scalar` dependency. The OpenAPI endpoint documents the controllers registered in the application.
 
+### Insomnia
+
+The Git-synced Insomnia workspace and requests are stored in `.insomnia/`. Open the `Task Flow API` workspace and select the `Base Environment`. Set `token` to the value returned by the Login request and `user_id` to a UUID returned by the API. Login credentials can be changed in the Login request body. Do not commit real passwords or bearer tokens.
+
+The workspace includes requests for authentication/profile operations and user management. User-management requests require an account with the appropriate administrative permissions.
+
 ### User API
 
 The user resource is available at `/api/users`:

@@ -1,0 +1,16 @@
+_id: req_users_list
+type: request
+parentId: fld_users
+name: List users
+method: GET
+url: '{{ _.base_url }}/api/users'
+headers:
+  - name: Accept
+    value: application/json
+  - name: Authorization
+    value: 'Bearer {{ _.token }}'
+parameters: []
+authentication: {}
+metaSortKey: 1767110000000
+created: 1767110000000
+modified: 1767110000000

@@ -1,0 +1,16 @@
+_id: req_users_delete
+type: request
+parentId: fld_users
+name: Delete user
+method: DELETE
+url: '{{ _.base_url }}/api/users/{{ _.user_id }}'
+headers:
+  - name: Accept
+    value: application/json
+  - name: Authorization
+    value: 'Bearer {{ _.token }}'
+parameters: []
+authentication: {}
+metaSortKey: 1767110000004
+created: 1767110000000
+modified: 1767110000000
