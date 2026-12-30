@@ -1,0 +1,19 @@
+_id: env_taskflow_base
+type: environment
+parentId: wrk_taskflow_api
+name: Base Environment
+data:
+  base_url: http://localhost:8080
+  token: ''
+  user_id: ''
+dataPropertyOrder:
+  '&':
+    - base_url
+    - token
+    - user_id
+color: null
+isPrivate: false
+metaSortKey: 1767110000000
+environmentType: base
+created: 1767110000000
+modified: 1767110000000

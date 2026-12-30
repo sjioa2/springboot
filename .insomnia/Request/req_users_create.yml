@@ -1,0 +1,34 @@
+_id: req_users_create
+type: request
+parentId: fld_users
+name: Create user
+method: POST
+url: '{{ _.base_url }}/api/users'
+headers:
+  - name: Content-Type
+    value: application/json
+  - name: Accept
+    value: application/json
+  - name: Authorization
+    value: 'Bearer {{ _.token }}'
+body:
+  mimeType: application/json
+  text: |-
+    {
+      "email": "new.developer@example.com",
+      "password": "replace-with-a-12-char-password",
+      "displayName": "New Developer",
+      "role": 3,
+      "status": 1,
+      "timeZone": "UTC",
+      "locale": "en-US",
+      "theme": "system",
+      "emailNotificationsEnabled": true,
+      "pushNotificationsEnabled": true,
+      "roles": ["DEVELOPER"]
+    }
+parameters: []
+authentication: {}
+metaSortKey: 1767110000002
+created: 1767110000000
+modified: 1767110000000

@@ -6,11 +6,11 @@ plugins {
 
 allprojects {
     group = "com.sjioa2.taskflow"
-    version = "0.1.0-SNAPSHOT"
+    version = "1.0.3"
 }
 
 subprojects {
-    apply(plugin = "java")
+    pluginManager.apply(JavaPlugin::class.java)
 
     val mockitoAgent = configurations.create("mockitoAgent")
     dependencies {
