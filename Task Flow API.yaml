@@ -13,7 +13,7 @@ collection:
       created: 1767110000000
       modified: 1767110000000
       sortKey: -1767110000000
-      description: Login, current-user profile, onboarding, and logout
+      description: Login, initial password change, current-user profile, onboarding, and logout
     children:
       - url: "{{ _.base_url }}/api/auth/login"
         name: Login
@@ -47,6 +47,42 @@ collection:
             send: true
             store: true
           rebuildPath: true
+      - url: "{{ _.base_url }}/api/auth/change-password"
+        name: Change bootstrap password
+        meta:
+          id: req_auth_change_password
+          created: 1767110000000
+          modified: 1767110000000
+          isPrivate: false
+          description: Change the required bootstrap password before using other protected API requests
+          sortKey: -1767110000001
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "currentPassword": "system@taskflow",
+              "newPassword": "replace-with-your-new-12-char-password"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+            disabled: false
+          - name: Accept
+            value: application/json
+            disabled: false
+        authentication:
+          type: bearer
+          token: "{{ _.token }}"
+          disabled: false
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
       - url: "{{ _.base_url }}/api/auth/me"
         name: Get current user
         meta:
@@ -55,7 +91,7 @@ collection:
           modified: 1767110000000
           isPrivate: false
           description: ""
-          sortKey: -1767110000001
+          sortKey: -1767110000002
         method: GET
         authentication:
           type: bearer
@@ -81,7 +117,7 @@ collection:
           modified: 1767110000000
           isPrivate: false
           description: ""
-          sortKey: -1767110000002
+          sortKey: -1767110000003
         method: PUT
         body:
           mimeType: application/json
@@ -121,7 +157,7 @@ collection:
           modified: 1767110000000
           isPrivate: false
           description: ""
-          sortKey: -1767110000003
+          sortKey: -1767110000004
         method: POST
         authentication:
           type: bearer
@@ -147,7 +183,7 @@ collection:
           modified: 1767110000000
           isPrivate: false
           description: ""
-          sortKey: -1767110000004
+          sortKey: -1767110000005
         method: POST
         authentication:
           type: bearer
@@ -291,7 +327,7 @@ collection:
               "theme": "system",
               "emailNotificationsEnabled": true,
               "pushNotificationsEnabled": true,
-              "roles": ["SUPER_ADMIN", "ADMIN", "DEVELOPER", "END_USER"]]
+              "roles": ["SUPER_ADMIN", "ADMIN", "DEVELOPER", "END_USER"]
             }
         headers:
           - name: Content-Type
@@ -360,7 +396,7 @@ spec:
     openapi: 3.0.3
     info:
       title: Task Flow API
-      version: 1.0.3
+      version: 1.0.4
     servers:
       - url: http://localhost:8080
     tags:
@@ -387,6 +423,44 @@ spec:
           responses:
             "200":
               description: Authenticated
+      /api/auth/change-password:
+        post:
+          tags: [Authentication]
+          operationId: changePassword
+          security:
+            - bearerAuth: []
+          requestBody:
+            required: true
+            content:
+              application/json:
+                schema:
+                  type: object
+                  required: [currentPassword, newPassword]
+                  properties:
+                    currentPassword:
+                      type: string
+                      minLength: 1
+                      maxLength: 128
+                    newPassword:
+                      type: string
+                      minLength: 12
+                      maxLength: 128
+          responses:
+            "200":
+              description: Password changed; the bootstrap rotation requirement is cleared.
+              content:
+                application/json:
+                  schema:
+                    type: object
+                    required: [success, message, data]
+                    properties:
+                      success:
+                        type: boolean
+                      message:
+                        type: string
+                      data:
+                        type: object
+                        description: Updated user response
       /api/auth/logout:
         post:
           tags: [Authentication]

@@ -1,6 +1,7 @@
 package com.sjioa2.taskflow.auth;
 
 import com.sjioa2.taskflow.api.ApiResponse;
+import com.sjioa2.taskflow.api.auth.ChangePasswordRequest;
 import com.sjioa2.taskflow.api.auth.LoginRequest;
 import com.sjioa2.taskflow.api.auth.LoginResponse;
 import com.sjioa2.taskflow.api.auth.LogoutResponse;
@@ -53,6 +54,16 @@ public class AuthController {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
                 .body(new LogoutResponse("Logged out successfully"));
+    }
+
+    @PostMapping("/change-password")
+    public ResponseEntity<ApiResponse<UserResponse>> changePassword(
+            Authentication authentication, @Valid @RequestBody ChangePasswordRequest request) {
+        User user = userService.changePassword(
+                currentUserId(authentication), request.currentPassword(), request.newPassword());
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(ApiResponse.success("Password changed successfully", UserResponseMapper.toResponse(user)));
     }
 
     @GetMapping("/me")

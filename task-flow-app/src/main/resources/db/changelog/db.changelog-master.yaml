@@ -9,3 +9,7 @@ databaseChangeLog:
       file: db/changelog/changes/004-map-legacy-user-roles.yaml
   - include:
       file: db/changelog/changes/005-drop-legacy-user-role.yaml
+  - include:
+      file: db/changelog/changes/006-add-must-change-password.yaml
+  - include:
+      file: db/changelog/changes/007-bootstrap-super-admin.yaml

@@ -15,6 +15,7 @@ CREATE TABLE task_flow_db.task_flow.users (
 	theme nvarchar(35) DEFAULT N'system' NOT NULL,
 	email_notifications_enabled bit DEFAULT 1 NOT NULL,
 	push_notifications_enabled bit DEFAULT 1 NOT NULL,
+	must_change_password bit DEFAULT 0 NOT NULL,
 	onboarding_completed_at datetimeoffset NULL,
 	created_at datetimeoffset NOT NULL,
 	updated_at datetimeoffset NOT NULL,

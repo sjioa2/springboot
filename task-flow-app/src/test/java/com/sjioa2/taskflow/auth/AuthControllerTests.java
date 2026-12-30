@@ -144,6 +144,7 @@ class AuthControllerTests {
                 .andExpect(jsonPath("$.data.role").doesNotExist())
                 .andExpect(jsonPath("$.data.roles").exists())
                 .andExpect(jsonPath("$.data.status").value(42))
+                .andExpect(jsonPath("$.data.mustChangePassword").value(false))
                 .andExpect(jsonPath("$.data.onboardingCompletedAt").value(nullValue()));
 
         verify(userService, times(2)).findById(SESSION.userId());
@@ -213,6 +214,33 @@ class AuthControllerTests {
         mockMvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + TOKEN))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.roles[0]").value("END_USER"));
+    }
+
+    @Test
+    void forcedPasswordChangeRestrictsApiUntilThePasswordIsChanged() throws Exception {
+        when(authService.authenticate(TOKEN)).thenReturn(Optional.of(SESSION));
+        when(userService.findById(SESSION.userId()))
+                .thenReturn(userWithPasswordChange(true, Set.of(Role.SUPER_ADMIN)));
+        when(userService.changePassword(SESSION.userId(), "test-only-current-password", "a-new-strong-password"))
+                .thenReturn(userWithPasswordChange(false, Set.of(Role.SUPER_ADMIN)));
+
+        mockMvc.perform(get("/api/users").header("Authorization", "Bearer " + TOKEN))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error").value("Password change required"));
+
+        mockMvc.perform(post("/api/auth/change-password")
+                        .header("Authorization", "Bearer " + TOKEN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "currentPassword":"test-only-current-password",
+                                  "newPassword":"a-new-strong-password"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.mustChangePassword").value(false));
+
+        verify(userService).changePassword(SESSION.userId(), "test-only-current-password", "a-new-strong-password");
     }
 
     @Test
@@ -288,6 +316,10 @@ class AuthControllerTests {
     }
 
     private static User userWithRoles(Set<Role> roles) {
+        return userWithPasswordChange(false, roles);
+    }
+
+    private static User userWithPasswordChange(boolean mustChangePassword, Set<Role> roles) {
         OffsetDateTime timestamp = OffsetDateTime.parse("2026-01-01T00:00:00Z");
         return new User(
                 SESSION.userId(),
@@ -300,6 +332,7 @@ class AuthControllerTests {
                 "system",
                 true,
                 true,
+                mustChangePassword,
                 roles,
                 null,
                 timestamp,
