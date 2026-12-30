@@ -69,7 +69,7 @@ Scalar is enabled by the `springdoc-openapi-starter-webmvc-scalar` dependency. T
 
 ### Insomnia
 
-The Git-synced Insomnia workspace and requests are stored in `.insomnia/`. Open the `Task Flow API` workspace and select the `Base Environment`. Set `token` to the value returned by the Login request and `user_id` to a UUID returned by the API. Login credentials can be changed in the Login request body. Do not commit real passwords or bearer tokens.
+The Insomnia 11+ collection, requests, and OpenAPI definition are in [`Task Flow API.yaml`](Task%20Flow%20API.yaml) at the repository root. Insomnia Git Sync recognizes this current YAML format directly. Select the `Base Environment`, set `token` to the value returned by the Login request, and set `user_id` to a UUID returned by the API. Login credentials can be changed in the Login request body. Do not commit real passwords or bearer tokens.
 
 The workspace includes requests for authentication/profile operations and user management. User-management requests require an account with the appropriate administrative permissions.
 
