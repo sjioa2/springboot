@@ -71,6 +71,7 @@ class AuthServiceTests {
                 "system",
                 true,
                 true,
+                false,
                 Set.of(Role.END_USER),
                 null,
                 java.time.OffsetDateTime.parse("2026-01-01T00:00:00Z"),

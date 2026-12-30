@@ -14,6 +14,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -22,7 +23,11 @@ class UserServiceTests {
     private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-01-01T00:00:00Z"), ZoneOffset.UTC);
 
     private final InMemoryUserRepository repository = new InMemoryUserRepository();
-    private final UserService service = new UserService(repository, password -> "hashed:" + password, CLOCK);
+    private final UserService service = new UserService(
+            repository,
+            password -> "hashed:" + password,
+            (password, hash) -> hash != null && hash.equals("hashed:" + password),
+            CLOCK);
 
     @Test
     void createsUserWithHashedPasswordAndPreferenceDefaults() {
@@ -45,6 +50,7 @@ class UserServiceTests {
         assertEquals("system", user.theme());
         assertTrue(user.emailNotificationsEnabled());
         assertTrue(user.pushNotificationsEnabled());
+        assertFalse(user.mustChangePassword());
         assertNull(user.onboardingCompletedAt());
         assertEquals(user.createdAt(), user.updatedAt());
     }
@@ -148,6 +154,40 @@ class UserServiceTests {
         assertEquals(created.createdAt(), updated.createdAt());
         assertEquals("new@example.com", updated.email());
         assertEquals(Set.of(Role.ADMIN, Role.DEVELOPER), updated.roles());
+    }
+
+    @Test
+    void passwordChangeVerifiesCurrentPasswordHashesNewPasswordAndClearsForcedChange() {
+        User created = service.create(createCommand("user@example.com"));
+        User requiredChange = new User(
+                created.id(),
+                created.email(),
+                created.displayName(),
+                created.passwordHash(),
+                created.status(),
+                created.timeZone(),
+                created.locale(),
+                created.theme(),
+                created.emailNotificationsEnabled(),
+                created.pushNotificationsEnabled(),
+                true,
+                created.roles(),
+                created.onboardingCompletedAt(),
+                created.createdAt(),
+                created.updatedAt());
+        repository.save(requiredChange);
+
+        User updated = service.changePassword(created.id(), "a-strong-password", "a-new-strong-password");
+
+        assertEquals("hashed:a-new-strong-password", updated.passwordHash());
+        assertFalse(updated.mustChangePassword());
+        assertEquals(created.roles(), updated.roles());
+        assertThrows(
+                PasswordMustDifferException.class,
+                () -> service.changePassword(created.id(), "a-new-strong-password", "a-new-strong-password"));
+        assertThrows(
+                InvalidCurrentPasswordException.class,
+                () -> service.changePassword(created.id(), "incorrect", "another-strong-password"));
     }
 
     @Test

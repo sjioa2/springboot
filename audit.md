@@ -56,3 +56,15 @@ For each future code, configuration, or documentation change, append an entry wi
 
 - **2026-12-30T21:23:37+05:30** — Removed the single-role field from user requests, responses, domain, persistence, and examples; made non-empty supported role collections required, retained normalized role assignments, and added a Liquibase migration to drop the legacy column. Updated API documentation and multi-role authorization/validation tests.
 - **Verification:** `.\gradlew.bat check`, `git diff --check`, and YAML parsing for the API and Liquibase files passed. The migration was not executed against a live SQL Server database.
+
+- **22:57 +05:30** — Added an idempotent application-startup initializer that creates the `system@taskflow.com` super administrator only when the user table is empty, aligns default Hibernate/Liquibase schemas to `task_flow`, and enables bootstrap by default with production authorization retained. Documented that bootstrap requires an operator-provided secret; no predictable default password is stored.
+- **Verification:** Bootstrap initializer tests, IDE inspections, `.\gradlew.bat clean check --warning-mode all`, and `git diff --check` passed.
+
+- **23:20 +05:30** — Added the authenticated first-login password-change request and its OpenAPI operation/schema to the Insomnia collection.
+- **Verification:** Insomnia YAML parsed successfully; request URL and OpenAPI operation were asserted; `git diff --check` passed.
+
+- **23:22 +05:30** — Corrected an extra closing bracket in the Insomnia Update user JSON body.
+- **Verification:** YAML parsed; every Insomnia request body passed JSON parsing; OpenAPI path check and `git diff --check` passed.
+
+- **23:26 +05:30** — Inlined the password-change operation’s request/response schemas in the Insomnia file to avoid IDE false-positive `$ref` resolution warnings against the outer collection root.
+- **Verification:** YAML, all request JSON bodies, and all remaining OpenAPI references validated; `git diff --check` passed.

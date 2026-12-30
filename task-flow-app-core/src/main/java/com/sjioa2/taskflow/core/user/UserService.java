@@ -12,11 +12,14 @@ import java.util.UUID;
 public class UserService {
     private final UserRepository userRepository;
     private final PasswordHasher passwordHasher;
+    private final PasswordVerifier passwordVerifier;
     private final Clock clock;
 
-    public UserService(UserRepository userRepository, PasswordHasher passwordHasher, Clock clock) {
+    public UserService(
+            UserRepository userRepository, PasswordHasher passwordHasher, PasswordVerifier passwordVerifier, Clock clock) {
         this.userRepository = userRepository;
         this.passwordHasher = passwordHasher;
+        this.passwordVerifier = passwordVerifier;
         this.clock = clock;
     }
 
@@ -45,6 +48,7 @@ public class UserService {
                 defaultIfBlank(command.theme(), "system"),
                 command.emailNotificationsEnabled() == null || command.emailNotificationsEnabled(),
                 command.pushNotificationsEnabled() == null || command.pushNotificationsEnabled(),
+                false,
                 roles,
                 null,
                 now,
@@ -71,6 +75,7 @@ public class UserService {
                 command.theme().trim(),
                 command.emailNotificationsEnabled(),
                 command.pushNotificationsEnabled(),
+                existing.mustChangePassword(),
                 roles,
                 existing.onboardingCompletedAt(),
                 existing.createdAt(),
@@ -91,6 +96,7 @@ public class UserService {
                 command.theme().trim(),
                 command.emailNotificationsEnabled(),
                 command.pushNotificationsEnabled(),
+                existing.mustChangePassword(),
                 existing.roles(),
                 existing.onboardingCompletedAt(),
                 existing.createdAt(),
@@ -115,10 +121,39 @@ public class UserService {
                 existing.theme(),
                 existing.emailNotificationsEnabled(),
                 existing.pushNotificationsEnabled(),
+                existing.mustChangePassword(),
                 existing.roles(),
                 now,
                 existing.createdAt(),
                 now);
+        return userRepository.save(updated);
+    }
+
+    public User changePassword(UUID id, String currentPassword, String newPassword) {
+        User existing = findById(id);
+        if (!passwordVerifier.matches(currentPassword, existing.passwordHash())) {
+            throw new InvalidCurrentPasswordException();
+        }
+        if (passwordVerifier.matches(newPassword, existing.passwordHash())) {
+            throw new PasswordMustDifferException();
+        }
+
+        User updated = new User(
+                existing.id(),
+                existing.email(),
+                existing.displayName(),
+                passwordHasher.hash(newPassword),
+                existing.status(),
+                existing.timeZone(),
+                existing.locale(),
+                existing.theme(),
+                existing.emailNotificationsEnabled(),
+                existing.pushNotificationsEnabled(),
+                false,
+                existing.roles(),
+                existing.onboardingCompletedAt(),
+                existing.createdAt(),
+                OffsetDateTime.now(clock));
         return userRepository.save(updated);
     }
 

@@ -54,6 +54,9 @@ public class UserEntity {
     @Column(name = "push_notifications_enabled", nullable = false)
     private boolean pushNotificationsEnabled;
 
+    @Column(name = "must_change_password", nullable = false)
+    private boolean mustChangePassword;
+
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"))
     @Column(name = "role_code", nullable = false, length = 32)
@@ -84,6 +87,7 @@ public class UserEntity {
         theme = user.theme();
         emailNotificationsEnabled = user.emailNotificationsEnabled();
         pushNotificationsEnabled = user.pushNotificationsEnabled();
+        mustChangePassword = user.mustChangePassword();
         roles = new HashSet<>(user.roles());
         onboardingCompletedAt = user.onboardingCompletedAt();
         createdAt = user.createdAt();
@@ -102,6 +106,7 @@ public class UserEntity {
                 Objects.requireNonNull(theme, "theme"),
                 emailNotificationsEnabled,
                 pushNotificationsEnabled,
+                mustChangePassword,
                 Set.copyOf(roles),
                 onboardingCompletedAt,
                 Objects.requireNonNull(createdAt, "createdAt"),

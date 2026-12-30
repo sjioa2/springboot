@@ -75,6 +75,10 @@ public class AuthTokenFilter extends OncePerRequestFilter {
             writeUnauthorized(response);
             return;
         }
+        if (user.mustChangePassword() && !isAllowedDuringPasswordChange(request)) {
+            writePasswordChangeRequired(response);
+            return;
+        }
         Set<SimpleGrantedAuthority> authorities = user.roles().stream()
                 .map(Role::name)
                 .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
@@ -90,5 +94,19 @@ public class AuthTokenFilter extends OncePerRequestFilter {
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
         objectMapper.writeValue(response.getWriter(), new AuthErrorResponse(INVALID_SESSION_MESSAGE));
+    }
+
+    private static boolean isAllowedDuringPasswordChange(HttpServletRequest request) {
+        String path = request.getRequestURI().substring(request.getContextPath().length());
+        return (path.equals("/api/auth/me") && request.getMethod().equals("GET"))
+                || (path.equals("/api/auth/change-password") && request.getMethod().equals("POST"))
+                || (path.equals("/api/auth/logout") && request.getMethod().equals("POST"));
+    }
+
+    private void writePasswordChangeRequired(HttpServletResponse response) throws IOException {
+        response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
+        objectMapper.writeValue(response.getWriter(), new AuthErrorResponse("Password change required"));
     }
 }

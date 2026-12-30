@@ -16,6 +16,7 @@ public record UserResponse(
         String theme,
         boolean emailNotificationsEnabled,
         boolean pushNotificationsEnabled,
+        boolean mustChangePassword,
         Set<String> roles,
         @Nullable OffsetDateTime onboardingCompletedAt,
         OffsetDateTime createdAt,

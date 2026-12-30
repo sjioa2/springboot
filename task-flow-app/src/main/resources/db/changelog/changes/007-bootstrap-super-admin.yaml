@@ -1,0 +1,31 @@
+databaseChangeLog:
+  - changeSet:
+      id: 007-bootstrap-super-admin
+      author: sjioa2
+      preConditions:
+        - onFail: CONTINUE
+        - onError: HALT
+        - changeLogPropertyDefined:
+            property: bootstrap-admin-enabled
+            value: "true"
+        - not:
+            - changeLogPropertyDefined:
+                property: bootstrap-admin-password
+                value: ""
+        - or:
+            - changeLogPropertyDefined:
+                property: bootstrap-admin-production
+                value: "false"
+            - and:
+                - changeLogPropertyDefined:
+                    property: bootstrap-admin-production
+                    value: "true"
+                - changeLogPropertyDefined:
+                    property: bootstrap-admin-production-authorized
+                    value: "true"
+        - sqlCheck:
+            expectedResult: "0"
+            sql: SELECT COUNT(*) FROM task_flow.users
+      changes:
+        - customChange:
+            class: com.sjioa2.taskflow.infrastructure.user.BootstrapSuperAdminChange

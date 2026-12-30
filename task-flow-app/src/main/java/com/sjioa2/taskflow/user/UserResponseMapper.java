@@ -20,6 +20,7 @@ public final class UserResponseMapper {
                 user.theme(),
                 user.emailNotificationsEnabled(),
                 user.pushNotificationsEnabled(),
+                user.mustChangePassword(),
                 user.roles().stream().map(Enum::name).collect(Collectors.toUnmodifiableSet()),
                 user.onboardingCompletedAt(),
                 user.createdAt(),
