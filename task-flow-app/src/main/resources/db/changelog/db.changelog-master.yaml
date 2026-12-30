@@ -7,3 +7,5 @@ databaseChangeLog:
       file: db/changelog/changes/003-add-multiple-user-roles.yaml
   - include:
       file: db/changelog/changes/004-map-legacy-user-roles.yaml
+  - include:
+      file: db/changelog/changes/005-drop-legacy-user-role.yaml

@@ -12,12 +12,11 @@ public record CreateUserRequest(
         @NotBlank @Email @Size(max = 320) String email,
         @NotBlank @Size(min = 12, max = 128) String password,
         @NotBlank @Size(max = 100) String displayName,
-        @NotNull Integer role,
         @NotNull Integer status,
         @Nullable @Size(max = 100) String timeZone,
         @Nullable @Size(max = 35) String locale,
         @Nullable @Size(max = 35) String theme,
         @Nullable Boolean emailNotificationsEnabled,
         @Nullable Boolean pushNotificationsEnabled,
-        @Nullable Set<@Pattern(regexp = "SUPER_ADMIN|ADMIN|DEVELOPER|END_USER") String> roles) {
+        @NotNull @Size(min = 1) Set<@NotNull @Pattern(regexp = "SUPER_ADMIN|ADMIN|DEVELOPER|END_USER") String> roles) {
 }

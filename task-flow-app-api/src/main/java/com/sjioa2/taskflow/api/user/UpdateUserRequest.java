@@ -11,13 +11,12 @@ import org.jspecify.annotations.Nullable;
 public record UpdateUserRequest(
         @NotBlank @Email @Size(max = 320) String email,
         @NotBlank @Size(max = 100) String displayName,
-        @NotNull Integer role,
         @NotNull Integer status,
         @NotBlank @Size(max = 100) String timeZone,
         @NotBlank @Size(max = 35) String locale,
         @NotBlank @Size(max = 35) String theme,
         @NotNull Boolean emailNotificationsEnabled,
         @NotNull Boolean pushNotificationsEnabled,
-        @NotNull @Size(min = 1) Set<@Pattern(regexp = "SUPER_ADMIN|ADMIN|DEVELOPER|END_USER") String> roles,
+        @NotNull @Size(min = 1) Set<@NotNull @Pattern(regexp = "SUPER_ADMIN|ADMIN|DEVELOPER|END_USER") String> roles,
         @Nullable @Size(min = 12, max = 128) String password) {
 }

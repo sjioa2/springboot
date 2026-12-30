@@ -36,9 +36,6 @@ public class UserEntity {
     @Column(name = "password_hash", nullable = false, length = 512)
     private @Nullable String passwordHash;
 
-    @Column(name = "`role`", nullable = false)
-    private int role;
-
     @Column(name = "status", nullable = false)
     private int status;
 
@@ -81,7 +78,6 @@ public class UserEntity {
         email = user.email();
         displayName = user.displayName();
         passwordHash = user.passwordHash();
-        role = user.role();
         status = user.status();
         timeZone = user.timeZone();
         locale = user.locale();
@@ -100,7 +96,6 @@ public class UserEntity {
                 Objects.requireNonNull(email, "email"),
                 Objects.requireNonNull(displayName, "displayName"),
                 Objects.requireNonNull(passwordHash, "passwordHash"),
-                role,
                 status,
                 Objects.requireNonNull(timeZone, "timeZone"),
                 Objects.requireNonNull(locale, "locale"),

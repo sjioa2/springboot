@@ -1,0 +1,673 @@
+type: collection.insomnia.rest/5.0
+schema_version: "5.0"
+name: Task Flow API
+meta:
+  id: wrk_taskflow_api
+  created: 1767110000000
+  modified: 1767110000000
+  description: Requests and OpenAPI definition for the Task Flow API
+collection:
+  - name: Authentication
+    meta:
+      id: fld_authentication
+      created: 1767110000000
+      modified: 1767110000000
+      sortKey: -1767110000000
+      description: Login, current-user profile, onboarding, and logout
+    children:
+      - url: "{{ _.base_url }}/api/auth/login"
+        name: Login
+        meta:
+          id: req_auth_login
+          created: 1767110000000
+          modified: 1767110000000
+          isPrivate: false
+          description: ""
+          sortKey: -1767110000000
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "username": "system@taskflow.com",
+              "password": "system@taskflow"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+            disabled: false
+          - name: Accept
+            value: application/json
+            disabled: false
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.base_url }}/api/auth/me"
+        name: Get current user
+        meta:
+          id: req_auth_me
+          created: 1767110000000
+          modified: 1767110000000
+          isPrivate: false
+          description: ""
+          sortKey: -1767110000001
+        method: GET
+        authentication:
+          type: bearer
+          token: "{{ _.token }}"
+          disabled: false
+        headers:
+          - name: Accept
+            value: application/json
+            disabled: false
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.base_url }}/api/auth/me"
+        name: Update current user
+        meta:
+          id: req_auth_update_me
+          created: 1767110000000
+          modified: 1767110000000
+          isPrivate: false
+          description: ""
+          sortKey: -1767110000002
+        method: PUT
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "displayName": "Sample Developer",
+              "timeZone": "UTC",
+              "locale": "en-US",
+              "theme": "system",
+              "emailNotificationsEnabled": true,
+              "pushNotificationsEnabled": true
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+            disabled: false
+          - name: Accept
+            value: application/json
+            disabled: false
+        authentication:
+          type: bearer
+          token: "{{ _.token }}"
+          disabled: false
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.base_url }}/api/auth/me/onboarding"
+        name: Complete onboarding
+        meta:
+          id: req_auth_onboarding
+          created: 1767110000000
+          modified: 1767110000000
+          isPrivate: false
+          description: ""
+          sortKey: -1767110000003
+        method: POST
+        authentication:
+          type: bearer
+          token: "{{ _.token }}"
+          disabled: false
+        headers:
+          - name: Accept
+            value: application/json
+            disabled: false
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.base_url }}/api/auth/logout"
+        name: Logout
+        meta:
+          id: req_auth_logout
+          created: 1767110000000
+          modified: 1767110000000
+          isPrivate: false
+          description: ""
+          sortKey: -1767110000004
+        method: POST
+        authentication:
+          type: bearer
+          token: "{{ _.token }}"
+          disabled: false
+        headers:
+          - name: Accept
+            value: application/json
+            disabled: false
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+  - name: Users
+    meta:
+      id: fld_users
+      created: 1767110000000
+      modified: 1767110000000
+      sortKey: -1767110000001
+      description: Administrative user-management endpoints
+    children:
+      - url: "{{ _.base_url }}/api/users"
+        name: List users
+        meta:
+          id: req_users_list
+          created: 1767110000000
+          modified: 1767110000000
+          isPrivate: false
+          description: ""
+          sortKey: -1767110000000
+        method: GET
+        authentication:
+          type: bearer
+          token: "{{ _.token }}"
+          disabled: false
+        headers:
+          - name: Accept
+            value: application/json
+            disabled: false
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.base_url }}/api/users/{{ _.user_id }}"
+        name: Get user by ID
+        meta:
+          id: req_users_get
+          created: 1767110000000
+          modified: 1767110000000
+          isPrivate: false
+          description: ""
+          sortKey: -1767110000001
+        method: GET
+        authentication:
+          type: bearer
+          token: "{{ _.token }}"
+          disabled: false
+        headers:
+          - name: Accept
+            value: application/json
+            disabled: false
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.base_url }}/api/users"
+        name: Create user
+        meta:
+          id: req_users_create
+          created: 1767110000000
+          modified: 1767110000000
+          isPrivate: false
+          description: ""
+          sortKey: -1767110000002
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "email": "new.developer@taskflow.com",
+              "password": "replace-with-a-12-char-password",
+              "displayName": "New Developer",
+              "status": 1,
+              "timeZone": "UTC",
+              "locale": "en-US",
+              "theme": "system",
+              "emailNotificationsEnabled": true,
+              "pushNotificationsEnabled": true,
+              "roles": ["DEVELOPER", "END_USER"]
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+            disabled: false
+          - name: Accept
+            value: application/json
+            disabled: false
+        authentication:
+          type: bearer
+          token: "{{ _.token }}"
+          disabled: false
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.base_url }}/api/users/{{ _.user_id }}"
+        name: Update user
+        meta:
+          id: req_users_update
+          created: 1767110000000
+          modified: 1767110000000
+          isPrivate: false
+          description: ""
+          sortKey: -1767110000003
+        method: PUT
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "email": "system@taskflow.com",
+              "displayName": "Super Admin",
+              "status": 1,
+              "timeZone": "UTC",
+              "locale": "en-US",
+              "theme": "system",
+              "emailNotificationsEnabled": true,
+              "pushNotificationsEnabled": true,
+              "roles": ["SUPER_ADMIN", "ADMIN", "DEVELOPER", "END_USER"]]
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+            disabled: false
+          - name: Accept
+            value: application/json
+            disabled: false
+        authentication:
+          type: bearer
+          token: "{{ _.token }}"
+          disabled: false
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.base_url }}/api/users/{{ _.user_id }}"
+        name: Delete user
+        meta:
+          id: req_users_delete
+          created: 1767110000000
+          modified: 1767110000000
+          isPrivate: false
+          description: ""
+          sortKey: -1767110000004
+        method: DELETE
+        authentication:
+          type: bearer
+          token: "{{ _.token }}"
+          disabled: false
+        headers:
+          - name: Accept
+            value: application/json
+            disabled: false
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+cookieJar:
+  name: Default Jar
+  meta:
+    id: jar_taskflow_api
+    created: 1767110000000
+    modified: 1767110000000
+environments:
+  name: Base Environment
+  meta:
+    id: env_taskflow_base
+    created: 1767110000000
+    modified: 1767110000000
+    isPrivate: false
+  data:
+    base_url: http://localhost:8080
+    token: ""
+    user_id: ""
+spec:
+  contents:
+    openapi: 3.0.3
+    info:
+      title: Task Flow API
+      version: 1.0.3
+    servers:
+      - url: http://localhost:8080
+    tags:
+      - name: Authentication
+      - name: Users
+    paths:
+      /api/auth/login:
+        post:
+          tags: [Authentication]
+          operationId: login
+          requestBody:
+            required: true
+            content:
+              application/json:
+                schema:
+                  type: object
+                  required: [username, password]
+                  properties:
+                    username:
+                      type: string
+                      format: email
+                    password:
+                      type: string
+          responses:
+            "200":
+              description: Authenticated
+      /api/auth/logout:
+        post:
+          tags: [Authentication]
+          security:
+            - bearerAuth: []
+          responses:
+            "200":
+              description: Logged out
+      /api/auth/me:
+        get:
+          tags: [Authentication]
+          security:
+            - bearerAuth: []
+          responses:
+            "200":
+              description: Current user
+              content:
+                application/json:
+                  schema:
+                    $ref: "#/components/schemas/UserApiResponse"
+        put:
+          tags: [Authentication]
+          security:
+            - bearerAuth: []
+          requestBody:
+            required: true
+            content:
+              application/json:
+                schema:
+                  type: object
+          responses:
+            "200":
+              description: Profile updated
+              content:
+                application/json:
+                  schema:
+                    $ref: "#/components/schemas/UserApiResponse"
+      /api/auth/me/onboarding:
+        post:
+          tags: [Authentication]
+          security:
+            - bearerAuth: []
+          responses:
+            "200":
+              description: Onboarding completed
+      /api/users:
+        get:
+          tags: [Users]
+          security:
+            - bearerAuth: []
+          responses:
+            "200":
+              description: Users
+              content:
+                application/json:
+                  schema:
+                    $ref: "#/components/schemas/UserListApiResponse"
+        post:
+          tags: [Users]
+          security:
+            - bearerAuth: []
+          requestBody:
+            required: true
+            content:
+              application/json:
+                schema:
+                  $ref: "#/components/schemas/CreateUserRequest"
+          responses:
+            "201":
+              description: User created
+              content:
+                application/json:
+                  schema:
+                    $ref: "#/components/schemas/UserApiResponse"
+      /api/users/{id}:
+        parameters:
+          - name: id
+            in: path
+            required: true
+            schema:
+              type: string
+              format: uuid
+        get:
+          tags: [Users]
+          security:
+            - bearerAuth: []
+          responses:
+            "200":
+              description: User
+              content:
+                application/json:
+                  schema:
+                    $ref: "#/components/schemas/UserApiResponse"
+        put:
+          tags: [Users]
+          security:
+            - bearerAuth: []
+          requestBody:
+            required: true
+            content:
+              application/json:
+                schema:
+                  $ref: "#/components/schemas/UpdateUserRequest"
+          responses:
+            "200":
+              description: User updated
+              content:
+                application/json:
+                  schema:
+                    $ref: "#/components/schemas/UserApiResponse"
+        delete:
+          tags: [Users]
+          security:
+            - bearerAuth: []
+          responses:
+            "200":
+              description: User deleted
+    components:
+      schemas:
+        UserRole:
+          type: string
+          enum: [SUPER_ADMIN, ADMIN, DEVELOPER, END_USER]
+        CreateUserRequest:
+          type: object
+          required: [email, password, displayName, status, roles]
+          properties:
+            email:
+              type: string
+              format: email
+              maxLength: 320
+            password:
+              type: string
+              minLength: 12
+              maxLength: 128
+            displayName:
+              type: string
+              maxLength: 100
+            status:
+              type: integer
+            timeZone:
+              type: string
+              nullable: true
+            locale:
+              type: string
+              nullable: true
+            theme:
+              type: string
+              nullable: true
+            emailNotificationsEnabled:
+              type: boolean
+              nullable: true
+            pushNotificationsEnabled:
+              type: boolean
+              nullable: true
+            roles:
+              type: array
+              minItems: 1
+              uniqueItems: true
+              items:
+                $ref: "#/components/schemas/UserRole"
+        UpdateUserRequest:
+          type: object
+          required:
+            - email
+            - displayName
+            - status
+            - timeZone
+            - locale
+            - theme
+            - emailNotificationsEnabled
+            - pushNotificationsEnabled
+            - roles
+          properties:
+            email:
+              type: string
+              format: email
+              maxLength: 320
+            displayName:
+              type: string
+              maxLength: 100
+            status:
+              type: integer
+            timeZone:
+              type: string
+              maxLength: 100
+            locale:
+              type: string
+              maxLength: 35
+            theme:
+              type: string
+              maxLength: 35
+            emailNotificationsEnabled:
+              type: boolean
+            pushNotificationsEnabled:
+              type: boolean
+            roles:
+              type: array
+              minItems: 1
+              uniqueItems: true
+              items:
+                $ref: "#/components/schemas/UserRole"
+            password:
+              type: string
+              minLength: 12
+              maxLength: 128
+              nullable: true
+        User:
+          type: object
+          required:
+            - id
+            - email
+            - displayName
+            - status
+            - timeZone
+            - locale
+            - theme
+            - emailNotificationsEnabled
+            - pushNotificationsEnabled
+            - roles
+            - onboardingCompletedAt
+            - createdAt
+            - updatedAt
+          properties:
+            id:
+              type: string
+              format: uuid
+            email:
+              type: string
+              format: email
+            displayName:
+              type: string
+            status:
+              type: integer
+            timeZone:
+              type: string
+            locale:
+              type: string
+            theme:
+              type: string
+            emailNotificationsEnabled:
+              type: boolean
+            pushNotificationsEnabled:
+              type: boolean
+            roles:
+              type: array
+              uniqueItems: true
+              items:
+                $ref: "#/components/schemas/UserRole"
+            onboardingCompletedAt:
+              type: string
+              format: date-time
+              nullable: true
+            createdAt:
+              type: string
+              format: date-time
+            updatedAt:
+              type: string
+              format: date-time
+        UserApiResponse:
+          type: object
+          required: [success, message, data]
+          properties:
+            success:
+              type: boolean
+            message:
+              type: string
+            data:
+              $ref: "#/components/schemas/User"
+        UserListApiResponse:
+          type: object
+          required: [success, message, data]
+          properties:
+            success:
+              type: boolean
+            message:
+              type: string
+            data:
+              type: array
+              items:
+                $ref: "#/components/schemas/User"
+      securitySchemes:
+        bearerAuth:
+          type: http
+          scheme: bearer

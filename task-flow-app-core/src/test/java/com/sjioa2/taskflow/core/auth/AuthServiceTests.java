@@ -66,7 +66,6 @@ class AuthServiceTests {
                 "Test User",
                 "encoded-password",
                 1,
-                1,
                 "UTC",
                 "en-US",
                 "system",

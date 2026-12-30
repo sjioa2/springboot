@@ -29,6 +29,7 @@ public class UserService {
     }
 
     public User create(CreateUserCommand command) {
+        Set<Role> roles = requireRoles(command.roles());
         String email = normalizeEmail(command.email());
         ensureEmailAvailable(email);
 
@@ -38,16 +39,13 @@ public class UserService {
                 email,
                 command.displayName().trim(),
                 passwordHasher.hash(command.password()),
-                command.role(),
                 command.status(),
                 defaultIfBlank(command.timeZone(), "UTC"),
                 defaultIfBlank(command.locale(), "en-US"),
                 defaultIfBlank(command.theme(), "system"),
                 command.emailNotificationsEnabled() == null || command.emailNotificationsEnabled(),
                 command.pushNotificationsEnabled() == null || command.pushNotificationsEnabled(),
-                command.roles() == null || command.roles().isEmpty()
-                        ? Set.of(Role.fromLegacyCode(command.role()))
-                        : Set.copyOf(command.roles()),
+                roles,
                 null,
                 now,
                 now);
@@ -55,6 +53,7 @@ public class UserService {
     }
 
     public User update(UUID id, UpdateUserCommand command) {
+        Set<Role> roles = requireRoles(command.roles());
         User existing = findById(id);
         String email = normalizeEmail(command.email());
         if (userRepository.findByEmail(email).filter(user -> !user.id().equals(id)).isPresent()) {
@@ -66,16 +65,13 @@ public class UserService {
                 email,
                 command.displayName().trim(),
                 command.password() == null ? existing.passwordHash() : passwordHasher.hash(command.password()),
-                command.role(),
                 command.status(),
                 command.timeZone().trim(),
                 command.locale().trim(),
                 command.theme().trim(),
                 command.emailNotificationsEnabled(),
                 command.pushNotificationsEnabled(),
-                command.roles().isEmpty()
-                        ? Set.of(Role.fromLegacyCode(command.role()))
-                        : Set.copyOf(command.roles()),
+                roles,
                 existing.onboardingCompletedAt(),
                 existing.createdAt(),
                 OffsetDateTime.now(clock));
@@ -89,7 +85,6 @@ public class UserService {
                 existing.email(),
                 command.displayName().trim(),
                 existing.passwordHash(),
-                existing.role(),
                 existing.status(),
                 command.timeZone().trim(),
                 command.locale().trim(),
@@ -114,7 +109,6 @@ public class UserService {
                 existing.email(),
                 existing.displayName(),
                 existing.passwordHash(),
-                existing.role(),
                 existing.status(),
                 existing.timeZone(),
                 existing.locale(),
@@ -141,6 +135,13 @@ public class UserService {
 
     private static String normalizeEmail(String email) {
         return email.trim().toLowerCase(Locale.ROOT);
+    }
+
+    private static Set<Role> requireRoles(Set<Role> roles) {
+        if (roles.isEmpty()) {
+            throw new IllegalArgumentException("At least one role must be assigned");
+        }
+        return Set.copyOf(roles);
     }
 
     private static String defaultIfBlank(@Nullable String value, String defaultValue) {

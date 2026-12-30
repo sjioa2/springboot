@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-drop-legacy-user-role
+      author: sjioa2
+      changes:
+        - dropColumn:
+            schemaName: task_flow
+            tableName: users
+            columnName: role

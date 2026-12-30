@@ -11,7 +11,6 @@ public record User(
         String email,
         String displayName,
         String passwordHash,
-        int role,
         int status,
         String timeZone,
         String locale,
