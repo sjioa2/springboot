@@ -2,10 +2,12 @@ package com.sjioa2.taskflow.user;
 
 import com.sjioa2.taskflow.api.user.UserResponse;
 import com.sjioa2.taskflow.core.user.User;
+
 import java.util.stream.Collectors;
 
 public final class UserResponseMapper {
-    private UserResponseMapper() {}
+    private UserResponseMapper() {
+    }
 
     public static UserResponse toResponse(User user) {
         return new UserResponse(

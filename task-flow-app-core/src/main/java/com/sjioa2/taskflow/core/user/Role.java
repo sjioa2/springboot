@@ -11,7 +11,6 @@ public enum Role {
             case 1 -> SUPER_ADMIN;
             case 2 -> ADMIN;
             case 3 -> DEVELOPER;
-            case 4 -> END_USER;
             default -> END_USER;
         };
     }

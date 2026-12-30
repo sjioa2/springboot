@@ -1,30 +1,11 @@
 package com.sjioa2.taskflow.auth;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.atLeastOnce;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-import static org.hamcrest.Matchers.nullValue;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
 import com.sjioa2.taskflow.core.auth.AuthService;
 import com.sjioa2.taskflow.core.auth.AuthSession;
 import com.sjioa2.taskflow.core.auth.InvalidCredentialsException;
-import com.sjioa2.taskflow.core.user.UserService;
-import com.sjioa2.taskflow.core.user.User;
 import com.sjioa2.taskflow.core.user.Role;
-import java.time.OffsetDateTime;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
-import java.util.concurrent.atomic.AtomicBoolean;
+import com.sjioa2.taskflow.core.user.User;
+import com.sjioa2.taskflow.core.user.UserService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
@@ -33,15 +14,38 @@ import org.springframework.boot.security.autoconfigure.web.servlet.SecurityFilte
 import org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSecurityAutoConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.hamcrest.Matchers.nullValue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 @WebMvcTest(controllers = {AuthController.class, com.sjioa2.taskflow.user.UserController.class})
 @ImportAutoConfiguration({
-    SecurityAutoConfiguration.class,
-    SecurityFilterAutoConfiguration.class,
-    ServletWebSecurityAutoConfiguration.class
+        SecurityAutoConfiguration.class,
+        SecurityFilterAutoConfiguration.class,
+        ServletWebSecurityAutoConfiguration.class
 })
 @Import({SecurityConfiguration.class, AuthTokenFilter.class, ApiAuthenticationEntryPoint.class, AuthExceptionHandler.class})
 class AuthControllerTests {
@@ -57,6 +61,14 @@ class AuthControllerTests {
 
     @MockitoBean
     private UserService userService;
+
+    @Test
+    void invalidCredentialsAdviceReturnsUnauthorizedWithoutCaching() {
+        var response = new AuthExceptionHandler().handleInvalidCredentials(new InvalidCredentialsException());
+
+        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        assertEquals("no-store", response.getHeaders().getFirst(HttpHeaders.CACHE_CONTROL));
+    }
 
     @Test
     void loginReturnsTokenAndInactivityTimeout() throws Exception {
@@ -90,13 +102,13 @@ class AuthControllerTests {
     void logoutInvalidatesBearerTokenAndProtectedApiRequiresAuthentication() throws Exception {
         AtomicBoolean active = new AtomicBoolean(true);
         when(authService.authenticate(TOKEN))
-                .thenAnswer(invocation -> active.get() ? Optional.of(SESSION) : Optional.empty());
+                .thenAnswer(_ -> active.get() ? Optional.of(SESSION) : Optional.empty());
         when(userService.findAll()).thenReturn(List.of());
         when(userService.findById(SESSION.userId())).thenReturn(user());
-        doAnswer(invocation -> {
-                    active.set(false);
-                    return null;
-                })
+        doAnswer(_ -> {
+            active.set(false);
+            return null;
+        })
                 .when(authService)
                 .logout(TOKEN);
 
@@ -131,7 +143,7 @@ class AuthControllerTests {
                 .andExpect(jsonPath("$.data.status").value(42))
                 .andExpect(jsonPath("$.data.onboardingCompletedAt").value(nullValue()));
 
-        verify(userService, atLeastOnce()).findById(SESSION.userId());
+        verify(userService, times(2)).findById(SESSION.userId());
     }
 
     @Test

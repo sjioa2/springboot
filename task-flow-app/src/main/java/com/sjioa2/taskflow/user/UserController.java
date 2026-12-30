@@ -5,8 +5,8 @@ import com.sjioa2.taskflow.api.user.CreateUserRequest;
 import com.sjioa2.taskflow.api.user.UpdateUserRequest;
 import com.sjioa2.taskflow.api.user.UserResponse;
 import com.sjioa2.taskflow.core.user.CreateUserCommand;
-import com.sjioa2.taskflow.core.user.UpdateUserCommand;
 import com.sjioa2.taskflow.core.user.Role;
+import com.sjioa2.taskflow.core.user.UpdateUserCommand;
 import com.sjioa2.taskflow.core.user.User;
 import com.sjioa2.taskflow.core.user.UserService;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -16,9 +16,10 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
-import java.util.UUID;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
+import org.jspecify.annotations.Nullable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -93,26 +94,26 @@ public class UserController {
     public ResponseEntity<ApiResponse<UserResponse>> update(
             @Parameter(description = "Use the UUID returned by POST /api/users") @PathVariable UUID id,
             @Valid @RequestBody
-                    @io.swagger.v3.oas.annotations.parameters.RequestBody(
-                            content = @Content(
-                                    mediaType = "application/json",
-                                    examples = @ExampleObject(
-                                            name = "Sample developer update",
-                                            summary = "Valid profile update; preserves the current password",
-                                            value = """
-                                                    {
-                                                      "email": "developer@example.com",
-                                                      "displayName": "Sample Developer",
-                                                      "role": 1,
-                                                      "status": 1,
-                                                      "timeZone": "UTC",
-                                                      "locale": "en-US",
-                                                      "theme": "dark",
-                                                      "emailNotificationsEnabled": true,
-                                                      "pushNotificationsEnabled": true
-                                                    }
-                                                    """)))
-                    UpdateUserRequest request) {
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                    content = @Content(
+                            mediaType = "application/json",
+                            examples = @ExampleObject(
+                                    name = "Sample developer update",
+                                    summary = "Valid profile update; preserves the current password",
+                                    value = """
+                                            {
+                                              "email": "developer@example.com",
+                                              "displayName": "Sample Developer",
+                                              "role": 1,
+                                              "status": 1,
+                                              "timeZone": "UTC",
+                                              "locale": "en-US",
+                                              "theme": "dark",
+                                              "emailNotificationsEnabled": true,
+                                              "pushNotificationsEnabled": true
+                                            }
+                                            """)))
+            UpdateUserRequest request) {
         User user = userService.update(id, new UpdateUserCommand(
                 request.email(),
                 request.displayName(),
@@ -134,7 +135,7 @@ public class UserController {
         return ResponseEntity.ok(ApiResponse.success("User deleted successfully"));
     }
 
-    private static Set<Role> parseRoles(Set<String> roles) {
-        return roles == null ? null : roles.stream().map(Role::valueOf).collect(Collectors.toUnmodifiableSet());
+    private static Set<Role> parseRoles(@Nullable Set<String> roles) {
+        return roles == null ? Set.of() : roles.stream().map(Role::valueOf).collect(Collectors.toUnmodifiableSet());
     }
 }

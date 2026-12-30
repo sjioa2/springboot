@@ -11,6 +11,14 @@ allprojects {
 
 subprojects {
     apply(plugin = "java")
+
+    val mockitoAgent = configurations.create("mockitoAgent")
+    dependencies {
+        add(mockitoAgent.name, "org.mockito:mockito-core") {
+            isTransitive = false
+        }
+    }
+
     repositories {
         mavenCentral()
     }
@@ -23,5 +31,6 @@ subprojects {
 
     tasks.withType<Test>().configureEach {
         useJUnitPlatform()
+        jvmArgs("-Xshare:off", "-javaagent:${mockitoAgent.asPath}")
     }
 }
