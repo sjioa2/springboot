@@ -68,3 +68,8 @@ For each future code, configuration, or documentation change, append an entry wi
 
 - **23:26 +05:30** — Inlined the password-change operation’s request/response schemas in the Insomnia file to avoid IDE false-positive `$ref` resolution warnings against the outer collection root.
 - **Verification:** YAML, all request JSON bodies, and all remaining OpenAPI references validated; `git diff --check` passed.
+
+## 2026-12-30
+
+- **2026-12-30T23:56:54+05:30** — Corrected the authentication sequence guide and SVG to match Spring MVC validation, dummy PBKDF2 checks, missing/invalid-token 401 handling, deleted-user invalidation, forced-password-change restrictions, and all supported roles; numbered the visual guide consistently from 1–20.
+- **Verification:** SVG parsed as XML, Markdown steps validated as sequential 1–20, and `git diff --check` passed. Mermaid CLI was not available for a render check.
