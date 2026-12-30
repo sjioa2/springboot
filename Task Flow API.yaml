@@ -239,7 +239,7 @@ collection:
           mimeType: application/json
           text: |-
             {
-              "email": "new.developer@example.com",
+              "email": "new.developer@taskflow.com",
               "password": "replace-with-a-12-char-password",
               "displayName": "New Developer",
               "status": 1,
